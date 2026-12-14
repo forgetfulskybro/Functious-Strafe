@@ -6,10 +6,21 @@ import { panelsForSpace, getPanel, removePanel, updatePanel } from '../functions
 import { baseEmbed, replyError, successEmbed, replyEmbed } from '../functions/embeds.js';
 import { resolveRoom, sendTo } from '../functions/reply.js';
 import { prefixFor } from '../functions/prefix.js';
+import { recreateReactionRoles } from '../functions/recreateReactionRoles.js';
 
 const ROOM_MENTION = /<#(\d+)>/;
 const SETUP_TIMEOUT = 600_000;
-const MANAGE_SUBCOMMANDS = ['create', 'edit', 'delete', 'fix', 'reactionfix', 'reactionsfix', 'exclusive'];
+const MAX_RECREATE_TARGETS = 10;
+const MANAGE_SUBCOMMANDS = [
+  'create',
+  'edit',
+  'delete',
+  'fix',
+  'reactionfix',
+  'reactionsfix',
+  'exclusive',
+  'recreate',
+];
 
 const SETUP_EXAMPLE =
   '```\n**This is an example message**\n\n{mention}\nColor Roles:\n{role:Blue}\n{role:Red}\n{role:Purple}\n```';
@@ -24,6 +35,7 @@ function helpEmbed(client, prefix = client.config.prefix) {
       `**Viewing**\n\`${p}roles view\`\n\n` +
       `**Deleting**\n\`${p}roles delete <messageId>\`\n\n` +
       `**Reactions Fix**\nThis sub-command fixes the reactions on a reaction role message.\n\`${p}roles fix <messageId>\`\n\n` +
+      `**Recreate**\nReads one of my old reaction role messages, matches every reaction to a role, then saves it again. Use this after a database reset.\n\`${p}roles recreate <message link>\`\n\`${p}roles recreate <link 1>, <link 2>\`\n\n` +
       `**Exclusive Mode Toggle**\nExclusive mode limits the reaction message to only give the user one role.\n\`${p}roles exclusive <messageId>\`\n\n` +
       `**Role Mentions**\nAdd \`{mention}\` to your message to use role mentions (<@&ID>) instead of role names when emojis are added. The \`{mention}\` text will be removed from the final message.`,
   );
@@ -39,6 +51,37 @@ function setupEmbed(client, preview) {
   return baseEmbed(client).setDescription(
     preview ? `${text}\n\n\`\`\`txt\n${preview}\n\`\`\`` : text,
   );
+}
+
+function recreateErrorText(prefix, result) {
+  switch (result.error) {
+    case 'usage':
+      return `Provide a message link or message ID.\n**Usage**: \`${prefix}roles recreate <message link>\``;
+    case 'notFound':
+      return 'I could not find that message. Check the link, and make sure I can read that room.';
+    case 'guild':
+      return 'That message is in a different space. Run the command in the space that holds the message.';
+    case 'notBot':
+      return 'That message is not mine. I can only rebuild my own reaction role messages.';
+    case 'noReactions':
+      return 'That message has no reactions from me.';
+    case 'noRoles':
+      return 'I found no roles on that message. Each line must start with the reaction, then the role name.\n**Example**: `🎉 Blue`';
+    case 'tooMany':
+      return `That message has too many reactions. The maximum is ${result.max}.`;
+    case 'unresolved':
+      return `I could not match these lines to roles:\n${(result.items ?? []).join('\n')}`;
+    case 'missingReactions':
+      return `These lines name a role, but the message has no reaction for them:\n${(result.items ?? []).join('\n')}`;
+    case 'missingRoles':
+      return `These reactions have no role on their line:\n${(result.items ?? []).join(' ')}`;
+    case 'tooHigh':
+      return `My highest role is below these roles, so I cannot hand them out: ${(result.roles ?? []).join(', ')}. Move my role above them.`;
+    case 'botMember':
+      return 'I could not read my own member in this space.';
+    default:
+      return 'I could not save the panel. Try again in a moment.';
+  }
 }
 
 async function deleteMessage(client, roomId, messageId) {
@@ -358,6 +401,71 @@ export default {
           successEmbed(
             client,
             `Successfully turned exclusive mode **${exclusive ? 'On' : 'Off'}** for \`${panel.msgId}\`.`,
+          ),
+        );
+      }
+
+      case 'recreate': {
+        const targets = args
+          .slice(1)
+          .join(' ')
+          .split(',')
+          .map((target) => target.trim())
+          .filter(Boolean);
+
+        if (targets.length === 0) {
+          return replyError(
+            client,
+            message,
+            `Provide a message link or message ID.\n**Usage**: \`${prefix}roles recreate <message link>\``,
+          );
+        }
+
+        if (targets.length > MAX_RECREATE_TARGETS) {
+          return replyError(
+            client,
+            message,
+            `Give me at most ${MAX_RECREATE_TARGETS} messages at once. You gave ${targets.length}.`,
+          );
+        }
+
+        if (targets.length === 1) {
+          const result = await recreateReactionRoles(client, message, db, targets[0]);
+          if (!result.ok) {
+            return replyError(client, message, recreateErrorText(prefix, result));
+          }
+
+          return replyEmbed(
+            client,
+            message,
+            successEmbed(
+              client,
+              `${result.updated ? 'Updated' : 'Rebuilt'} the panel [${result.entry.msgId}](${result.link}) with **${result.count}** role${result.count === 1 ? '' : 's'}.`,
+            ),
+          );
+        }
+
+        const lines = [];
+        let done = 0;
+
+        for (const target of targets) {
+          const result = await recreateReactionRoles(client, message, db, target);
+
+          if (result.ok) {
+            done++;
+            lines.push(`✅ [${result.entry.msgId}](${result.link}) - ${result.count} roles`);
+            continue;
+          }
+
+          const reason = recreateErrorText(prefix, result).split('\n')[0].slice(0, 120);
+          lines.push(`❌ \`${String(target).slice(0, 60)}\` - ${reason}`);
+        }
+
+        return replyEmbed(
+          client,
+          message,
+          baseEmbed(client).setDescription(
+            `Rebuilt **${done}** of **${targets.length}** panels.\n\n${lines.join('\n')}`,
           ),
         );
       }

@@ -12,8 +12,18 @@ import * as __req1 from './customRoleSetup.js';
 const {validateRoles, targetLink} = { ...(__req1.default ?? {}), ...__req1 };
 import * as __req2 from '../api/trackSettings.js';
 const {trackResource} = { ...(__req2.default ?? {}), ...__req2 };
+import { addPanel, updatePanel } from './panels.js';
 
 const MAX_ROLES = 30;
+
+// The library keeps reactions in a manager, not in an array.
+function reactionsOf(message) {
+  const manager = message?.reactions;
+  if (!manager) return [];
+  if (typeof manager.cache?.values === 'function') return [...manager.cache.values()];
+  if (typeof manager.values === 'function') return [...manager.values()];
+  return Array.isArray(manager) ? manager : [];
+}
 
 function guildRoles(guild) {
   const roles = guild?.roles;
@@ -58,15 +68,17 @@ function messageText(message) {
 }
 
 function displayEmoji(emoji) {
-  if (!emoji?.name) return '';
-  if (!emoji.id) return String(emoji.name);
-  return `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`;
+  if (!emoji) return '';
+  // A custom emoji may not be in the space cache, so its name can be missing.
+  // The underscore keeps the id, which is what the reaction handler matches on.
+  if (emoji.id) return `<${emoji.animated ? 'a' : ''}:${emoji.name ?? '_'}:${emoji.id}>`;
+  return emoji.name ? String(emoji.name) : '';
 }
 
 function reactionKey(reaction) {
   const emoji = reaction?.emoji;
   if (emoji?.id) return `custom:${emoji.id}`;
-  return `unicode:${emoji?.name || reaction?.emojiIdentifier || ''}`;
+  return `unicode:${emoji?.name || reaction?.identifier || ''}`;
 }
 
 function emojiCandidates(reaction) {
@@ -77,8 +89,11 @@ function emojiCandidates(reaction) {
   const candidates = [display];
 
   if (emoji.id) {
-    candidates.push(`${emoji.animated ? 'a:' : ''}${emoji.name}:${emoji.id}`);
-    candidates.push(`:${emoji.name}:`);
+    if (emoji.name) {
+      candidates.push(`${emoji.animated ? 'a:' : ''}${emoji.name}:${emoji.id}`);
+      candidates.push(`:${emoji.name}:`);
+    }
+    candidates.push(`custom:${emoji.id}`);
   } else {
     candidates.push(display.replace(/\uFE0F/g, ''));
   }
@@ -158,8 +173,8 @@ function resolveRole(value, roles, options = {}) {
 }
 
 function parseReactionRoles(message, guild) {
-  const botReactions = [...(message?.reactions ?? [])].filter(
-    (reaction) => reaction?.me === true && reaction.emoji?.name
+  const botReactions = reactionsOf(message).filter(
+    (reaction) => reaction?.me === true && reaction?.identifier
   );
 
   if (botReactions.length === 0) return { error: 'noReactions' };
@@ -243,7 +258,7 @@ async function resolveTarget(client, message, token) {
 
   const link = parseMessageLink(value);
   if (link) {
-    if (link.guildId !== message.spaceId) return { error: 'guild' };
+    if (link.spaceId !== String(message.spaceId)) return { error: 'guild' };
 
     const found = await fetchMessage(client, link.channelId, link.messageId);
     if (!found) return { error: 'notFound' };
@@ -302,10 +317,9 @@ async function recreateReactionRoles(client, message, db, token) {
   const freshDb = (await client.database
     .getGuild(message.spaceId, false, true)
     .catch(() => null)) || db;
-  if (!freshDb) return { ok: false, error: 'save' };
 
-  const freshGuild = freshDb.toObject ? freshDb.toObject() : freshDb;
-  const existingEntries = Array.isArray(freshGuild.roles)
+  const freshGuild = freshDb?.toObject ? freshDb.toObject() : freshDb;
+  const existingEntries = Array.isArray(freshGuild?.roles)
     ? freshGuild.roles
     : Array.isArray(db?.roles)
       ? db.roles
@@ -314,10 +328,10 @@ async function recreateReactionRoles(client, message, db, token) {
 
   const entry = {
     msgId: targetMessage.id,
-    chanId: target.room?.id || targetMessage.roomId,
+    chanId: target.channel?.id || targetMessage.roomId,
     roles: parsed.mappings.map(({ reaction, role, position }) => ({
       emoji: displayEmoji(reaction.emoji),
-      emojiKey: reaction.emoji?.id || reaction.emoji?.name,
+      emojiKey: reaction.emoji?.id || reaction.emoji?.name || reaction.identifier,
       role: role.id,
       name: role.name,
       position,
@@ -325,21 +339,15 @@ async function recreateReactionRoles(client, message, db, token) {
     exclusive: existing?.exclusive ?? null,
     type: targetMessage.content?.trim() ? 'content' : 'embed',
     authorId: targetMessage.author?.id ?? client.user.id,
+    ...(existing?.custom ? { custom: true } : {}),
   };
 
+  // addPanel creates the space row when the database is empty.
   const saved = existing
-    ? await client.database
-        .updateGuildAtomic(
-          message.spaceId,
-          { $set: { 'roles.$': entry } },
-          { 'roles.msgId': targetMessage.id }
-        )
-        .catch(() => null)
-    : await client.database
-        .updateGuildAtomic(message.spaceId, { $push: { roles: entry } })
-        .catch(() => null);
+    ? await updatePanel(client, message.spaceId, targetMessage.id, entry).catch(() => null)
+    : await addPanel(client, message.spaceId, entry).catch(() => null);
 
-  if (!saved || saved.matchedCount === 0) return { ok: false, error: 'save' };
+  if (!saved) return { ok: false, error: 'save' };
 
   await trackResource(client, {
     userId: message.author.id,
