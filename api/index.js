@@ -39,23 +39,54 @@ export default function createApiServer(client) {
     })
   );
 
-  app.get('/health', (_req, res) => {
-    res.json(getBotStatus(client));
-  });
+  const routers = [
+    ['/api/oauth', oauthRouter(client, apiKey)],
+    ['/api/guilds', guildsRouter(client, apiKey)],
+    ['/api/guilds/:guildId/events', eventsRouter(client, apiKey)],
+    ['/api/guilds/:guildId/forms', formsRouter(client, apiKey)],
+    ['/api/guilds/:guildId/polls', pollsRouter(client, apiKey)],
+    ['/api/guilds/:guildId/giveaways', giveawaysRouter(client, apiKey)],
+    ['/api/guilds/:guildId/tempchannels', tempChannelsRouter(client, apiKey)],
+    ['/api/guilds/:guildId/reactionroles', reactionRolesRouter(client, apiKey)],
+    ['/api/users', usersRouter(client, apiKey)],
+    ['/api/channels', channelsRouter(client, apiKey)],
+  ];
 
-  app.use('/api/oauth', oauthRouter(client, apiKey));
-  app.use('/api/guilds', guildsRouter(client, apiKey));
-  app.use('/api/guilds/:guildId/events', eventsRouter(client, apiKey));
-  app.use('/api/guilds/:guildId/forms', formsRouter(client, apiKey));
-  app.use('/api/guilds/:guildId/polls', pollsRouter(client, apiKey));
-  app.use('/api/guilds/:guildId/giveaways', giveawaysRouter(client, apiKey));
-  app.use('/api/guilds/:guildId/tempchannels', tempChannelsRouter(client, apiKey));
-  app.use('/api/guilds/:guildId/reactionroles', reactionRolesRouter(client, apiKey));
-  app.use('/api/users', usersRouter(client, apiKey));
-  app.use('/api/channels', channelsRouter(client, apiKey));
+  const apiPrefix = (process.env.API_PREFIX ?? '/strafe').replace(/\/+$/, '');
+  const bases = apiPrefix ? ['', apiPrefix] : [''];
+
+  for (const base of bases) {
+    app.get(`${base}/health`, (_req, res) => {
+      res.json(getBotStatus(client));
+    });
+
+    for (const [mountPath, router] of routers) {
+      app.use(`${base}${mountPath}`, router);
+    }
+  }
 
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server, path: '/health/ws' });
+  const wss = new WebSocketServer({ noServer: true });
+  const wsPaths = new Set([
+    '/health/ws',
+    ...(apiPrefix ? [`${apiPrefix}/health/ws`] : []),
+  ]);
+
+  server.on('upgrade', (req, socket, head) => {
+    let pathname = '';
+    try {
+      pathname = new URL(req.url ?? '/', 'http://localhost').pathname.replace(/\/+$/, '');
+    } catch {
+      pathname = '';
+    }
+    if (!wsPaths.has(pathname)) {
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+    });
+  });
 
   wss.on('connection', (ws) => {
     try {
