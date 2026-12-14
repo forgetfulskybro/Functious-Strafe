@@ -27,6 +27,7 @@ export default class Paginator {
     });
 
     const message = await sendTo(this.client, roomId, { embeds: [this.pages[0]] });
+    if (!message) return;
 
     this.client.paginate.set(this.user, {
       pages: this.pages,

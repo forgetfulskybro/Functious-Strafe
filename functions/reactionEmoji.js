@@ -35,7 +35,7 @@ export async function removeReactionIfPossible(reaction, userId) {
     await reaction?.users?.remove?.(userId);
     return;
   } catch {
-    // Strafe can only remove the bot's own reaction.
+    
   }
 
   if (reaction?.me) await reaction.remove().catch(() => {});

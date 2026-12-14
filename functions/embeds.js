@@ -52,7 +52,7 @@ export async function replyError(client, message, description) {
   return replyEmbed(client, message, errorEmbed(client, description));
 }
 
-// Only the interactive reaction role setup should remove its own errors.
+
 export async function replySetupError(client, message, description) {
   return deleteAfter(await replyError(client, message, description));
 }

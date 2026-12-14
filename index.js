@@ -2,8 +2,11 @@ import 'dotenv/config';
 import { Client, Collection } from '@strafechat/strafe.js';
 import ReactionCollector from './functions/reactionCollector.js';
 import DatabaseHandler from './handlers/database.js';
+import { installSupervisor, loginWithRetry, relaunch } from './functions/supervisor.js';
 import config from './config.js';
 import color from './functions/colorCodes.js';
+import VantaHandler from './handlers/vanta.js';
+import { startPingReporter } from './functions/pings.js';
 
 const client = new Client({
   instance: process.env.STRAFE_INSTANCE || 'app.strafe.chat',
@@ -11,13 +14,46 @@ const client = new Client({
 });
 
 client.config = config;
+
+if (process.env.VANTA && process.env.VANTA !== 'null' && process.env.VANTA.trim() !== '') {
+  client.vanta = new VantaHandler({
+    apiKey: process.env.VANTA,
+    source: 'bot',
+    debug: false,
+  });
+  client.vanta
+    .start({
+      heartbeat: { slug: 'bot', intervalMs: 60_000, graceMs: 30_000 },
+    })
+    .then(() => startPingReporter(client))
+    .catch(() => {});
+} else {
+  const noop = async () => null;
+  client.vanta = new Proxy({}, { get: () => noop });
+}
+
 client.database = new DatabaseHandler(process.env.MONGODB);
 client.database.connectToDatabase();
 client.database.cacheSweeper(client);
 client.database.guildSweeper(client);
 client.createReactionCollector = (options) => new ReactionCollector(client, options);
 
-['used', 'timeout', 'messageCollector', 'messageEdit', 'reactions', 'paginate', 'polls'].forEach((x) => (client[x] = new Map()));
+[
+  'used',
+  'timeout',
+  'messageCollector',
+  'messageEdit',
+  'reactions',
+  'paginate',
+  'polls',
+  'observedVoiceUsers',
+  'observedVoiceBots',
+  'scheduleCollector',
+  'stickyCollector',
+  'reloadSelection',
+  'manageVC',
+  'formSessions',
+].forEach((x) => (client[x] = new Map()));
 ['aliases', 'commands', 'event', 'functions', 'reactionCollectors'].forEach((x) => (client[x] = new Collection()));
 
 for (const handler of ['command', 'event', 'function']) {
@@ -27,8 +63,9 @@ for (const handler of ['command', 'event', 'function']) {
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
-    client
-      .destroy()
+    Promise.resolve(client.vanta?.stop?.())
+      .catch(() => {})
+      .then(() => client.destroy())
       .catch(() => {})
       .finally(() => process.exit(0));
   });
@@ -41,10 +78,14 @@ process.on('unhandledRejection', (reason) => {
 process.on('uncaughtException', (err) => {
   console.log(color('%', '%4[Error_Handling]%7 :: Uncaught Exception/Catch%c'));
   console.log(err);
+  
+  relaunch('uncaught exception');
 });
 process.on('uncaughtExceptionMonitor', (err) => {
   console.log(color('%', '%4[Error_Handling]%7 :: Uncaught Exception/Catch (MONITOR)%c'));
   console.log(err);
 });
 
-await client.login(process.env.TOKEN);
+await loginWithRetry(client, process.env.TOKEN);
+
+installSupervisor(client, process.env.TOKEN);

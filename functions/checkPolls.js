@@ -65,7 +65,6 @@ async function endPoll(client, messageId, earlyOwnerId = null) {
     votes: poll.votes,
     users: poll.users,
     owner: poll.owner,
-    lang: poll.lang,
   });
   await instance.update();
 
@@ -138,7 +137,6 @@ export async function startPolls(client) {
         votes: poll.votes,
         users: poll.users,
         owner: poll.owner,
-        lang: poll.lang,
       });
 
       client.polls.set(poll.messageId, {
@@ -148,7 +146,6 @@ export async function startPolls(client) {
         roomId: poll.channelId,
         spaceId: poll.serverId,
         owner: poll.owner,
-        lang: poll.lang,
       });
     }
 

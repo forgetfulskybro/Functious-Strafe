@@ -13,7 +13,6 @@ const giveaways = new Schema({
   pickedWinners: [{ type: Object }],
   picking: [{ type: Object }],
   ended: { type: Boolean, default: false },
-  lang: { type: String, required: true, default: 'en_EN' },
   requirement: { type: String },
   endDate: { type: String },
   dmWinners: { type: Boolean, default: false },

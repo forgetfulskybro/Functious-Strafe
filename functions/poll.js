@@ -161,7 +161,7 @@ function wrapText(ctx, text, maxWidth, maxLines) {
 }
 
 export default class Polls {
-  constructor({ time, client, name, options, users, avatars, votes, owner, lang }) {
+  constructor({ time, client, name, options, users, avatars, votes, owner }) {
     this.client = client;
     this.time = time;
     const names = Array.isArray(options?.name) ? options.name : [];
@@ -172,7 +172,6 @@ export default class Polls {
     this.options = { name: name?.name, description: name?.description };
     this.voteOptions = { name: names };
     this.owner = owner;
-    this.lang = lang;
     this.size = { canvas: pollCanvasHeight(names.length) };
     this.optionTruncated = [];
     this.voteQueue = [];
@@ -189,7 +188,6 @@ export default class Polls {
       roomId: message.roomId,
       spaceId: message.spaceId,
       owner: this.owner,
-      lang: this.lang,
     });
 
     if (first) {
@@ -219,7 +217,6 @@ export default class Polls {
       desc: this.options.description,
       options: this.voteOptions,
       time: this.time,
-      lang: this.lang,
       now: Date.now(),
     }).save();
 

@@ -4,6 +4,10 @@ import guildModel from '../models/guilds.js';
 import userModel from '../models/users.js';
 import pollModel from '../models/polls.js';
 import giveawayModel from '../models/giveaways.js';
+import eventModel from '../models/events.js';
+import eventRsvpModel from '../models/eventRsvps.js';
+import formModel from '../models/forms.js';
+import formSubmissionModel from '../models/formSubmissions.js';
 
 mongoose.set('strictQuery', true);
 const { connect } = mongoose;
@@ -18,6 +22,10 @@ export default class DatabaseHandler {
     this.userModel = userModel;
     this.pollModel = pollModel;
     this.giveawayModel = giveawayModel;
+    this.eventModel = eventModel;
+    this.eventRsvpModel = eventRsvpModel;
+    this.formModel = formModel;
+    this.formSubmissionModel = formSubmissionModel;
     this.connectionString = connectionString;
   }
 
@@ -117,6 +125,26 @@ export default class DatabaseHandler {
     return !onlyCache ? this.userModel.deleteMany({ userId }) : true;
   }
 
+  async addUserReminder(userId, reminder) {
+    const user = await this.getUser(userId, true, true);
+    if (!user) return null;
+
+    const reminders = [...(user.reminders || []), reminder];
+    await this.updateUser(userId, { reminders }, true);
+    return reminder;
+  }
+
+  async deleteUserReminder(userId, reminderId) {
+    const user = await this.getUser(userId, false, true);
+    if (!user) return null;
+
+    const reminders = (user.reminders || []).filter(
+      (reminder) => String(reminder.id) !== String(reminderId),
+    );
+    await this.updateUser(userId, { reminders }, true);
+    return reminders;
+  }
+
   async getAllUsers() {
     return this.userModel.find();
   }
@@ -128,7 +156,6 @@ export default class DatabaseHandler {
     if (!fetched && createIfNotFound) {
       await this.guildModel.create({
         id: guildId,
-        language: 'en_EN',
         botJoined: (Date.now() / 1000) | 0,
       });
 
@@ -177,6 +204,18 @@ export default class DatabaseHandler {
       );
     }
     return null;
+  }
+
+  async updateGuildAtomic(guildId, update, createIfNotFound = false) {
+    if (!update || typeof update !== 'object') return null;
+    this.cache.delete(guildId);
+    return this.guildModel.updateOne({ id: guildId }, update, { upsert: createIfNotFound });
+  }
+
+  async updateUserAtomic(userId, update, createIfNotFound = false) {
+    if (!update || typeof update !== 'object') return null;
+    this.userCache.delete(userId);
+    return this.userModel.updateOne({ userId }, update, { upsert: createIfNotFound });
   }
 
   async getAll() {

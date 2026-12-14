@@ -4,7 +4,8 @@ const guilds = new Schema({
   id: { type: String },
   prefix: { type: String, default: 'f!' },
   theme: { type: String, default: '#A52F05' },
-  language: { type: String, default: 'en_EN' },
+  pollTheme: { type: String, default: 'ember' },
+  pollLayout: { type: String, default: 'bars' },
   joined: { type: String, default: (Date.now() / 1000) | 0 },
   dm: { type: Boolean, default: true },
   pollPerm: { type: Boolean, default: true },
@@ -32,22 +33,36 @@ const guilds = new Schema({
   },
   tags: { type: Array, default: [] },
   mediaChannels: { type: Array, default: [] },
-  // birthdayChannel: { type: String, default: null },
-  // birthdayRole: { type: String, default: null },
-  // birthdayPing: { type: Boolean, default: true },
-  // birthdayBlacklist: { type: Array, default: [] },
-  // birthdayMessageWithAge: { type: String, default: null },
-  // birthdayMessageNoAge: { type: String, default: null },
-  // birthdayPendingRemovals: {
-  //   type: [
-  //     {
-  //       userId: { type: String },
-  //       roleId: { type: String },
-  //       removeAt: { type: Number },
-  //     },
-  //   ],
-  //   default: [],
-  // },
+  stickies: { type: Array, default: [] },
+  commandSettings: { type: Array, default: [] },
+  birthdayChannel: { type: String, default: null },
+  birthdayRole: { type: String, default: null },
+  birthdayPing: { type: Boolean, default: true },
+  birthdayBlacklist: { type: Array, default: [] },
+  birthdayMessageWithAge: { type: String, default: null },
+  birthdayMessageNoAge: { type: String, default: null },
+  birthdayPendingRemovals: {
+    type: [
+      {
+        userId: { type: String },
+        roleId: { type: String },
+        removeAt: { type: Number },
+      },
+    ],
+    default: [],
+  },
+  spaceBirthday: {
+    month: { type: Number, default: null },
+    day: { type: Number, default: null },
+    year: { type: Number, default: null },
+    enabled: { type: Boolean, default: false },
+    channelId: { type: String, default: null },
+    roleId: { type: String, default: null },
+    ping: { type: Boolean, default: false },
+    message: { type: String, default: null },
+    timezone: { type: String, default: 'America/New_York' },
+    lastAnnouncedYear: { type: Number, default: null },
+  },
 });
 
 export default model('guilds', guilds);

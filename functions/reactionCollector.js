@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { Collection } from '@strafechat/strafe.js';
 
 export default class ReactionCollector extends EventEmitter {
   constructor(client, options = {}) {
@@ -13,7 +14,7 @@ export default class ReactionCollector extends EventEmitter {
     this.time = time;
     this.max = max;
     this.filter = filter;
-    this.collected = 0;
+    this.collected = new Collection();
     this.users = new Set();
     this.ended = false;
 
@@ -33,11 +34,12 @@ export default class ReactionCollector extends EventEmitter {
     if (!this.filter(reaction, user)) return false;
 
     if (type === 'MESSAGE_REACTION_ADD') {
-      this.collected += 1;
+      this.collected.set(user.id, reaction);
       this.users.add(user.id);
       this.emit('collect', reaction, user);
-      if (this.collected >= this.max) this.stop('limit');
+      if (this.collected.size >= this.max) this.stop('limit');
     } else {
+      this.collected.delete(user.id);
       this.users.delete(user.id);
       this.emit('remove', reaction, user);
     }

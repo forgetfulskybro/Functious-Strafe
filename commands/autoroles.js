@@ -7,7 +7,7 @@ function helpEmbed(client, prefix) {
   return baseEmbed(client)
     .setTitle('Viewing Autoroles Help')
     .setDescription(
-      '**Explanation**\nThis is a help menu to show all available sub-commands this command has. Use these to setup autoroles in your community.\n\n' +
+      '**Explanation**\nThis is a help menu to show all available sub-commands this command has. Use these to setup autoroles in your space.\n\n' +
         '**View**\nThis sub-command lets you view all your autorole settings.\n\n' +
         '**Join Roles**\nThis sub-command setups join roles where it adds roles to users when they join.\n\n' +
         `\`${prefix}autoroles view\`\n\n` +

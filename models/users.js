@@ -24,7 +24,6 @@ const reactionReminderSchema = new Schema({
   reminderMessage: { type: String, default: '' },
   attachmentNames: { type: [String], default: [] },
   durationSeconds: { type: Number, required: true },
-  language: { type: String, default: 'en_EN' },
   createdAt: { type: Number, required: true },
 });
 

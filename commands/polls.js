@@ -310,7 +310,6 @@ export default {
       },
       options: { name: names.filter((a) => a) },
       owner: message.author.id,
-      lang: db.language,
     });
     await poll.update();
 

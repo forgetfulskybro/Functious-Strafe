@@ -1,0 +1,105 @@
+import express from 'express';
+import cors from 'cors';
+import http from 'node:http';
+import { WebSocketServer } from 'ws';
+
+import reactionRolesRouter from './routes/reactionRoles.js';
+import tempChannelsRouter from './routes/tempchannels.js';
+import giveawaysRouter from './routes/giveaways.js';
+import guildsRouter from './routes/guilds.js';
+import eventsRouter from './routes/events.js';
+import formsRouter from './routes/forms.js';
+import oauthRouter from './routes/oauth.js';
+import pollsRouter from './routes/polls.js';
+import usersRouter from './routes/users.js';
+import channelsRouter from './routes/channels.js';
+
+function getBotStatus(client) {
+  return {
+    ok: true,
+    online: client.isReady ? client.isReady() : false,
+    uptime: process.uptime(),
+    guilds: client.spaces?.cache?.size ?? 0,
+    spaces: client.spaces?.cache?.size ?? 0,
+    timestamp: Date.now(),
+  };
+}
+
+export default function createApiServer(client) {
+  const app = express();
+  const port = Number(process.env.API_PORT) || 4000;
+  const apiKey = process.env.API_KEY;
+  const allowedOrigin = process.env.WEBSITE_URL || 'http://localhost:3000';
+
+  app.use(express.json({ limit: '10mb' }));
+  app.use(
+    cors({
+      origin: allowedOrigin,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    })
+  );
+
+  app.get('/health', (_req, res) => {
+    res.json(getBotStatus(client));
+  });
+
+  app.use('/api/oauth', oauthRouter(client, apiKey));
+  app.use('/api/guilds', guildsRouter(client, apiKey));
+  app.use('/api/guilds/:guildId/events', eventsRouter(client, apiKey));
+  app.use('/api/guilds/:guildId/forms', formsRouter(client, apiKey));
+  app.use('/api/guilds/:guildId/polls', pollsRouter(client, apiKey));
+  app.use('/api/guilds/:guildId/giveaways', giveawaysRouter(client, apiKey));
+  app.use('/api/guilds/:guildId/tempchannels', tempChannelsRouter(client, apiKey));
+  app.use('/api/guilds/:guildId/reactionroles', reactionRolesRouter(client, apiKey));
+  app.use('/api/users', usersRouter(client, apiKey));
+  app.use('/api/channels', channelsRouter(client, apiKey));
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ server, path: '/health/ws' });
+
+  wss.on('connection', (ws) => {
+    try {
+      ws.send(JSON.stringify(getBotStatus(client)));
+    } catch (err) {
+      console.error('[API] :: Failed to send initial WS status:', err);
+    }
+
+    const interval = setInterval(() => {
+      if (ws.readyState === ws.OPEN) {
+        try {
+          ws.send(JSON.stringify(getBotStatus(client)));
+        } catch (err) {
+          console.error('[API] :: Failed to send WS status:', err);
+          clearInterval(interval);
+        }
+      }
+    }, 5000);
+
+    ws.on('close', () => clearInterval(interval));
+    ws.on('error', (err) => {
+      console.error('[API] :: WebSocket client error:', err);
+      clearInterval(interval);
+    });
+  });
+
+  wss.on('error', (err) => {
+    console.error('[API] :: WebSocketServer error:', err);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`[API] :: Port ${port} is already in use`);
+    } else if (err.code === 'EACCES') {
+      console.error(`[API] :: Permission denied binding to port ${port}`);
+    } else {
+      console.error('[API] :: Server error:', err);
+    }
+  });
+
+  server.listen(port, '0.0.0.0', () => {
+    const addr = server.address();
+    console.log(`[API] :: Listening on ${addr.address}:${addr.port}`);
+  });
+
+  return { app, server, wss };
+}

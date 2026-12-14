@@ -1,18 +1,99 @@
+import { EmbedBuilder } from '@strafechat/strafe.js';
 import Collector from '../functions/messageCollector.js';
 import EditCollector from '../functions/messageEdit.js';
 import errorHandler from '../functions/errorHandler.js';
+import { checkTagMessage } from '../functions/tagIndex.js';
+import { checkMessage } from '../functions/checkReactionReminders.js';
+import checkMediaChannel from '../functions/checkMediaChannel.js';
+import ScheduleCollector from '../functions/scheduleCollector.js';
+import StickyCollector from '../functions/stickyCollector.js';
+import manageVC from '../functions/manageVC.js';
+import customRoles from '../functions/customRoleSetup.js';
+import stickyMessages from '../functions/stickyMessages.js';
+import parseTime from '../functions/parseTime.js';
 import { baseEmbed, replyEmbed } from '../functions/embeds.js';
 import { prefixFor } from '../functions/prefix.js';
 import color from '../functions/colorCodes.js';
 
-const BOT_ID = '2122536912249364480';
-const BOT_MENTION = new RegExp(`<@!?${BOT_ID}>`);
+import { applyVars } from '../functions/text.js';
+const MESSAGES = {
+  "Events.messageCreate.commandChannels": "This command can only be used in: {channels}",
+  "Events.messageCreate.commandDisabled": "This command is disabled in this space.",
+  "Events.messageCreate.commandRoles": "You need one of these roles to use this command: {roles}",
+  "Events.messageCreate.contact": "Please contact a space administrator to get this settled",
+  "Events.messageCreate.duplicate": "There are duplicate roles in your message, please remove them and try again",
+  "Events.messageCreate.fix": "If you know the bot has a role higher than your provided roles, you can easily fix this by giving/removing a random permission from the bot's role.",
+  "Events.messageCreate.maxRoles": "You can only have a maximum of 30 roles in your message.",
+  "Events.messageCreate.noBotRole": "I couldn't find my highest role. Make sure I have a role assigned in this space.",
+  "Events.messageCreate.noMessage": "I couldn't find the original message to edit. It may have been deleted.",
+  "Events.messageCreate.noPerms": "Need `Add Reactions` permission as the bot heavily relies on them",
+  "Events.messageCreate.noReact": "I don't have permission to add reactions so this may not work correctly.",
+  "Events.messageCreate.noRoles": "There are no roles in your message, provide some by following this example",
+  "Events.messageCreate.perms": "You don't have the required permissions to use this command",
+  "Events.messageCreate.perms2": "Permission needed: {permission}",
+  "Events.messageCreate.perms3": "If you know you have the correct permission, give any of your roles a random permission. This lets the bot see the updated permissions as sometimes bots can forget what permissions users have.",
+  "Events.messageCreate.positions": "There are roles with higher ranks (position) than my highest role in your message, please remove them and try again",
+  "Events.messageCreate.prefix": "My prefix is {prefix}",
+  "Events.messageCreate.prefix2": "To get started, type {cmd}",
+  "Events.messageCreate.stop": "To stop this reaction role collector, send `{prefix}roles stop`\nThis message will delete itself in 3 seconds.",
+  "Events.messageCreate.unable": "Unable to send messages in",
+  "Events.messageCreate.unavail": "This command is currently unavailable",
+  "Events.messageCreate.unknown": "There are unknown roles in your message, please remove them and try again.",
+  "Events.messageCreate.wait": "wait {time} before using {cmd} again",
+};
+function __text(key, vars = {}) {
+  return applyVars(MESSAGES[key] ?? key, vars);
+}
+
+function botMentioned(client, content) {
+  const id = client.user?.id;
+  if (!id) return false;
+  return content.includes(`<@${id}>`) || content.includes(`<@!${id}>`);
+}
+
+function memberHasAnyRole(member, roleIds) {
+  if (!member?.roles || !roleIds?.length) return false;
+  return roleIds.some((roleId) => member.roles.cache?.has?.(roleId));
+}
+
+function policyError(client, message, db, key, vars) {
+  return replyEmbed(
+    client,
+    message,
+    new EmbedBuilder()
+      .setColor('#FF0000')
+      .setDescription(__text(`Events.messageCreate.${key}`, vars)),
+  ).catch(() => {});
+}
+
+function scheduleChannelSticky(client, message, db, roomId) {
+  const channelSticky = db.stickies?.find(
+    (sticky) => sticky.channelId === roomId && sticky.enabled,
+  );
+  if (!channelSticky) return;
+
+  stickyMessages.scheduleSticky(
+    client,
+    message.spaceId,
+    roomId,
+    message,
+    channelSticky.repostDelayMs,
+  );
+}
 
 export default async (client, message) => {
-  if (!message?.content) return;
+  if (!message) return;
   if (message.authorId === '0' || !message.author) return;
-  if (message.author.bot) return;
+  const attachmentCount =
+    message.attachments?.size ??
+    (Array.isArray(message.attachments) ? message.attachments.length : 0);
+  if (!message.content && !(message.embeds?.length > 0) && attachmentCount === 0) return;
 
+  
+  void checkTagMessage(client, message).catch(() => {});
+  void checkMessage(client, message).catch(() => {});
+
+  if (message.author.bot) return;
   const userId = message.author.id;
   const roomId = message.roomId;
   const db =
@@ -21,8 +102,59 @@ export default async (client, message) => {
       : null;
   const prefix = prefixFor(client, db);
 
+  
+  if (db) {
+    if (await checkMediaChannel(client, message, db).catch(() => false)) return;
+
+    if (!message.content) scheduleChannelSticky(client, message, db, roomId);
+  }
+
+  if (!message.content) return;
+
+  if (db) {
+
+    const manageSession = client.manageVC.get(userId);
+    if (manageSession && (manageSession.inChannel ? manageSession.channelId === roomId : false)) {
+      return manageVC(client, message).catch(() => {});
+    }
+
+    const scheduleSession = client.scheduleCollector.get(userId);
+    if (
+      scheduleSession &&
+      scheduleSession.channelId === roomId &&
+      scheduleSession.editMode !== 'menu'
+    ) {
+      return ScheduleCollector(client, message, db).catch(() => {});
+    }
+
+    const stickySession = client.stickyCollector.get(userId);
+    if (stickySession && stickySession.channelId === roomId && stickySession.waitingFor) {
+      return StickyCollector(client, message, db).catch(() => {});
+    }
+
+    const customSession = client.messageCollector.get(userId);
+    if (
+      customSession?.custom &&
+      customSession.stage === 'roles' &&
+      customSession.channelId === roomId &&
+      !message.content.startsWith(prefix)
+    ) {
+      return customRoles.handleCustomRoleReply(client, message, db).catch(() => {});
+    }
+
+    scheduleChannelSticky(client, message, db, roomId);
+
+    if (db.timezoneConvert) {
+      const userData = await client.database.getUser(userId, false).catch(() => null);
+      if (userData?.timezone && parseTime(message.content)) {
+        message.react('⌚').catch(() => {});
+      }
+    }
+  }
+
+  
   const session = client.messageCollector.get(userId);
-  if (session && !session.panelMessageId && session.roomId === roomId) {
+  if (session && !session.custom && !session.panelMessageId && session.roomId === roomId) {
     session.prefix = prefix;
     return Collector(client, message);
   }
@@ -33,7 +165,7 @@ export default async (client, message) => {
     return EditCollector(client, message);
   }
 
-  if (!message.content.startsWith(prefix) && BOT_MENTION.test(message.content)) {
+  if (!message.content.startsWith(prefix) && botMentioned(client, message.content)) {
     return replyEmbed(
       client,
       message,
@@ -51,6 +183,61 @@ export default async (client, message) => {
 
   const command = client.commands.get(cmd) || client.commands.get(client.aliases.get(cmd));
   if (!command) return;
+
+  
+  if (db) {
+    const policy = (Array.isArray(db.commandSettings) ? db.commandSettings : []).find(
+      (entry) => entry?.name === command.config.name,
+    );
+
+    if (policy) {
+      if (policy.enabled === false) return policyError(client, message, db, 'commandDisabled');
+
+      if (policy.allowedChannels?.length && !policy.allowedChannels.includes(roomId)) {
+        return policyError(client, message, db, 'commandChannels', {
+          channels: policy.allowedChannels.map((id) => `<#${id}>`).join(', '),
+        });
+      }
+
+      if (policy.allowedRoles?.length) {
+        const member =
+          message.member ??
+          (await message.space.members.fetch(userId).catch(() => null));
+        if (!memberHasAnyRole(member, policy.allowedRoles)) {
+          return policyError(client, message, db, 'commandRoles', {
+            roles: policy.allowedRoles.map((id) => `<@&${id}>`).join(', '),
+          });
+        }
+      }
+    }
+
+    
+    if (command.config.permissions?.bitField) {
+      const member =
+        message.member ?? (await message.space.members.fetch(userId).catch(() => null));
+      let bypass = false;
+      const bypasses = [];
+      for (const entry of Array.isArray(db.bypassRoles) ? db.bypassRoles : []) {
+        if (entry?.role && member?.roles?.cache?.has?.(entry.role)) {
+          bypasses.push(...(entry.commands ?? []));
+        }
+      }
+      if (bypasses.includes('all') || bypasses.includes(command.config.name)) bypass = true;
+
+      if (!member?.permissions?.has(command.config.permissions.bitField) && !bypass) {
+        return replyEmbed(
+          client,
+          message,
+          new EmbedBuilder().setColor('#FF0000').setDescription(
+            `You don't have the required permissions to use this command.\n` +
+              `${applyVars("Permission needed: {permission}", {
+                permission: String(command.config.permissions.name),
+              })}\n\nIf you know you have the correct permission, give any of your roles a random permission. This lets the bot see the updated permissions as sometimes bots can forget what permissions users have.`,
+          ),
+        ).catch(() => {});
+      }
+    }
+  }
 
   const usedKey = `${userId}-${cmd}`;
   const used = client.used.get(usedKey);
