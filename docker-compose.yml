@@ -4,13 +4,19 @@ services:
   functious:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: dockerfile
     environment:
       - TOKEN=${TOKEN}
       - MONGODB=${MONGODB}
-      - SECRET=${SECRET}
       - BOTID=${BOTID}
+      - STRAFE_INSTANCE=${STRAFE_INSTANCE}
+      - STRAFE_CLIENT_SECRET=${STRAFE_CLIENT_SECRET}
+      - STRAFE_REDIRECT_URI=${STRAFE_REDIRECT_URI}
+      - API_PORT=${API_PORT}
+      - API_KEY=${API_KEY}
+      - WEBSITE_URL=${WEBSITE_URL}
+      - VANTA=${VANTA}
     ports:
-      - "8889:8889"
+      - "${API_PORT}:${API_PORT}"
     restart: unless-stopped
 
