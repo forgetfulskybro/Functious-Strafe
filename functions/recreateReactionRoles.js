@@ -70,35 +70,44 @@ function messageText(message) {
 function displayEmoji(emoji) {
   if (!emoji) return '';
   // A custom emoji may not be in the space cache, so its name can be missing.
-  // The underscore keeps the id, which is what the reaction handler matches on.
-  if (emoji.id) return `<${emoji.animated ? 'a' : ''}:${emoji.name ?? '_'}:${emoji.id}>`;
+  // Then store the server form, which the reaction handler also matches on.
+  if (emoji.id) {
+    return emoji.name
+      ? `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`
+      : `custom:${emoji.id}`;
+  }
   return emoji.name ? String(emoji.name) : '';
 }
 
-function reactionKey(reaction) {
-  const emoji = reaction?.emoji;
-  if (emoji?.id) return `custom:${emoji.id}`;
-  return `unicode:${emoji?.name || reaction?.identifier || ''}`;
+// Matches an emoji by its id, never by its name. Strafe does not always send
+// the name of a custom emoji, and the message text can use another name.
+function emojiKeyOf(token) {
+  const value = String(token ?? '').trim();
+
+  const angled = /^<(a?):([^:<>]+):(\d{5,25})>$/.exec(value);
+  if (angled) return `id:${angled[3]}`;
+
+  const bare = /^(?:a:)?([A-Za-z0-9_+-]+):(\d{5,25})$/.exec(value);
+  if (bare) return `id:${bare[2]}`;
+
+  const custom = /^custom:(\d{5,25})$/.exec(value);
+  if (custom) return `id:${custom[1]}`;
+
+  return `u:${value.replace(/\uFE0F/g, '')}`;
 }
 
-function emojiCandidates(reaction) {
+function reactionEmojiKey(reaction) {
   const emoji = reaction?.emoji;
-  const display = displayEmoji(emoji);
-  if (!display) return [];
+  if (emoji?.id) return `id:${emoji.id}`;
 
-  const candidates = [display];
+  const identifier = String(reaction?.identifier ?? emoji?.name ?? '');
+  const custom = /^custom:(\d+)$/.exec(identifier);
+  if (custom) return `id:${custom[1]}`;
 
-  if (emoji.id) {
-    if (emoji.name) {
-      candidates.push(`${emoji.animated ? 'a:' : ''}${emoji.name}:${emoji.id}`);
-      candidates.push(`:${emoji.name}:`);
-    }
-    candidates.push(`custom:${emoji.id}`);
-  } else {
-    candidates.push(display.replace(/\uFE0F/g, ''));
-  }
+  const angled = /^<a?:[^:<>]+:(\d+)>$/.exec(identifier);
+  if (angled) return `id:${angled[1]}`;
 
-  return [...new Set(candidates.filter(Boolean))].sort((a, b) => b.length - a.length);
+  return `u:${identifier.replace(/\uFE0F/g, '')}`;
 }
 
 function cleanLine(line) {
@@ -188,61 +197,43 @@ function parseReactionRoles(message, guild) {
     .map(cleanLine)
     .filter(Boolean);
 
-  const candidates = [];
-  for (const reaction of botReactions) {
-    for (const text of emojiCandidates(reaction)) {
-      candidates.push({ text, reaction });
-    }
-  }
-  candidates.sort((a, b) => b.text.length - a.text.length);
+  const reactionByKey = new Map();
+  for (const reaction of botReactions) reactionByKey.set(reactionEmojiKey(reaction), reaction);
 
   const mappings = [];
   const mappedKeys = new Set();
-  const unresolved = [];
   const missingReactions = [];
 
   for (const line of lines) {
-    const match = candidates.find((candidate) => line.startsWith(candidate.text));
-    if (match) {
-      const key = reactionKey(match.reaction);
-      if (mappedKeys.has(key)) continue;
+    const roleLine = splitRoleLine(line);
+    if (!roleLine) continue;
 
-      const remainder = cleanRemainder(line.slice(match.text.length));
-      if (!remainder) continue;
+    const key = emojiKeyOf(roleLine.emoji);
+    const reaction = reactionByKey.get(key);
+    const role = reaction
+      ? resolveRole(roleLine.rest, roles)
+      : resolveRole(roleLine.rest, roles, { prefix: false });
 
-      const role = resolveRole(remainder, roles);
-      if (!role) {
-        unresolved.push(line);
-        continue;
-      }
+    if (!role) continue;
 
-      mappedKeys.add(key);
-      mappings.push({
-        reaction: match.reaction,
-        role,
-        position: mappings.length + 1,
-      });
+    if (!reaction) {
+      missingReactions.push(line);
       continue;
     }
 
-    const roleLine = splitRoleLine(line);
-    if (!roleLine) continue;
-    if (!resolveRole(roleLine.rest, roles, { prefix: false })) continue;
-
-    missingReactions.push(line);
+    if (mappedKeys.has(key)) continue;
+    mappedKeys.add(key);
+    mappings.push({ reaction, role, position: mappings.length + 1 });
   }
 
-  if (unresolved.length) {
-    return { error: 'unresolved', items: unresolved.slice(0, 10) };
-  }
   if (missingReactions.length) {
     return { error: 'missingReactions', items: missingReactions.slice(0, 10) };
   }
   if (mappings.length === 0) return { error: 'noRoles' };
 
   const missingRoles = botReactions
-    .filter((reaction) => !mappedKeys.has(reactionKey(reaction)))
-    .map((reaction) => displayEmoji(reaction.emoji))
+    .filter((reaction) => !mappedKeys.has(reactionEmojiKey(reaction)))
+    .map((reaction) => displayEmoji(reaction.emoji) || reaction.identifier)
     .filter(Boolean);
 
   if (missingRoles.length) {
@@ -278,7 +269,15 @@ async function recreateReactionRoles(client, message, db, token) {
   const target = await resolveTarget(client, message, token);
   if (target.error) return { ok: false, error: target.error };
 
-  const targetMessage = target.message;
+  let targetMessage = target.message;
+
+  // A REST fetch can leave out the reactions, so read the message again when
+  // the list is empty. This is cheap and only runs on the error path.
+  if (reactionsOf(targetMessage).length === 0 && typeof targetMessage?.fetch === 'function') {
+    const fresh = await targetMessage.fetch(true).catch(() => null);
+    if (fresh) targetMessage = fresh;
+  }
+
   if (targetMessage?.spaceId && targetMessage.spaceId !== message.spaceId) {
     return { ok: false, error: 'guild' };
   }
