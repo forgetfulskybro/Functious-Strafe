@@ -50,25 +50,6 @@ export default class DatabaseHandler {
     );
   }
 
-  guildSweeper(client) {
-    setInterval(
-      async () => {
-        const guilds = await this.getAll();
-        let i = 0;
-        for (const g of guilds) {
-          setTimeout(async () => {
-            i++;
-            if (!client?.spaces?.cache?.has(g?.id)) {
-              this.cache.delete(g?.id);
-              this.deleteGuild(g?.id);
-            }
-          }, i * 3000);
-        }
-      },
-      180 * 180 * 1000,
-    );
-  }
-
   async connectToDatabase() {
     await connect(this.connectionString)
       .catch((err) => {
@@ -150,18 +131,19 @@ export default class DatabaseHandler {
   }
 
   async fetchGuild(guildId, createIfNotFound = false) {
-    const fetched = await this.guildModel.findOne({ id: guildId });
+    if (!createIfNotFound) return this.guildModel.findOne({ id: guildId });
 
-    if (fetched) return fetched;
-    if (!fetched && createIfNotFound) {
-      await this.guildModel.create({
-        id: guildId,
-        botJoined: (Date.now() / 1000) | 0,
-      });
-
-      return this.guildModel.findOne({ id: guildId });
-    }
-    return null;
+    return this.guildModel.findOneAndUpdate(
+      { id: guildId },
+      {
+        $setOnInsert: {
+          id: guildId,
+          language: 'en_EN',
+          joined: String((Date.now() / 1000) | 0),
+        },
+      },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+    );
   }
 
   async getGuild(guildId, createIfNotFound = true, force = false) {
@@ -187,23 +169,23 @@ export default class DatabaseHandler {
   }
 
   async updateGuild(guildId, data = {}, createIfNotFound = false) {
-    let oldData = await this.getGuild(guildId, createIfNotFound);
+    const oldData = await this.getGuild(guildId, createIfNotFound);
+    if (!oldData) return null;
 
-    if (oldData) {
-      if (oldData?._doc) oldData = oldData?._doc;
+    const updates = { ...data };
+    delete updates._id;
+    delete updates.__v;
+    delete updates.id;
 
-      data = { ...oldData, ...data };
+    if (Object.keys(updates).length === 0) return null;
 
-      this.cache.set(guildId, data);
+    const result = await this.guildModel.updateOne(
+      { id: guildId },
+      { $set: updates },
+    );
 
-      return this.guildModel.updateOne(
-        {
-          id: guildId,
-        },
-        data,
-      );
-    }
-    return null;
+    if (result.matchedCount) this.cache.delete(guildId);
+    return result;
   }
 
   async updateGuildAtomic(guildId, update, createIfNotFound = false) {

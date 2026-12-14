@@ -66,18 +66,6 @@ function policyError(client, message, db, key, vars) {
   ).catch(() => {});
 }
 
-function trackCommandUsage(client, message, command) {
-  if (!client?.vanta?.track) return;
-  client.vanta
-    .track({
-      event: 'command.used',
-      userId: message.author?.id,
-      groupId: message.spaceId ?? undefined,
-      data: { command: command.config.name },
-    })
-    .catch(() => {});
-}
-
 function scheduleChannelSticky(client, message, db, roomId) {
   const channelSticky = db.stickies?.find(
     (sticky) => sticky.channelId === roomId && sticky.enabled,
@@ -274,10 +262,22 @@ export default async (client, message) => {
   client.used.set(usedKey, cooldown);
   setTimeout(() => client.used.delete(usedKey), cooldown);
 
+  Promise.allSettled([
+    client.vanta.identify({
+      userId: message.author.id,
+      name: message.author.username,
+      discriminator: message.author.discriminator,
+    }),
+    client.vanta.track({
+      event: 'command.used',
+      userId: message.author.id,
+      groupId: message?.spaceId ?? 'Unknown Space',
+      data: { command: cmd },
+    }),
+  ]);
+
   try {
-    const result = await command.run(client, message, args, db);
-    trackCommandUsage(client, message, command);
-    return result;
+    return await command.run(client, message, args, db);
   } catch (error) {
     console.error(color('%', '%4[Command_Error]%7 ::'), error);
     await errorHandler({ type: 'command', client, message, error }).catch(() => {});

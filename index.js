@@ -35,7 +35,6 @@ if (process.env.VANTA && process.env.VANTA !== 'null' && process.env.VANTA.trim(
 client.database = new DatabaseHandler(process.env.MONGODB);
 client.database.connectToDatabase();
 client.database.cacheSweeper(client);
-client.database.guildSweeper(client);
 client.createReactionCollector = (options) => new ReactionCollector(client, options);
 
 [
