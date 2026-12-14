@@ -383,6 +383,8 @@ async function recreateReactionRoles(client, message, db, token) {
   };
 }
 
+export { recreateReactionRoles, parseReactionRoles, resolveRole };
+
 export default {
   recreateReactionRoles,
   parseReactionRoles,
