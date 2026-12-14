@@ -51,7 +51,6 @@ export default {
     const gateway = gatewayPing >= 0 ? `${Math.round(gatewayPing)}ms` : 'unavailable';
     const database = databasePing === null ? 'unavailable' : `${databasePing}ms`;
     const spaces = client.spaces.cache.size;
-    const commands = client.commands.size;
     const library = dependencies['@strafechat/strafe.js'] ?? 'unknown';
 
     const features = [
@@ -84,7 +83,6 @@ export default {
             `> **Birthdays**: \`${birthdayCount.toLocaleString()}\``,
             `> **Giveaways**: \`${giveawayCount.toLocaleString()}\``,
             `> **Polls**: \`${pollCount.toLocaleString()}\``,
-            `> **Commands**: \`${commands.toLocaleString()}\``,
             `> **Library**: [Strafe.js](https://strafe.js.org) \`${library}\``,
           ].join('\n'),
           inline: true,
