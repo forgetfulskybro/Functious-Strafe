@@ -14,20 +14,24 @@ import pollsRouter from './routes/polls.js';
 import usersRouter from './routes/users.js';
 import channelsRouter from './routes/channels.js';
 
-function getBotStatus(client) {
+function getBotStatus(client, apiPrefix = '') {
   return {
     ok: true,
     online: client.isReady ? client.isReady() : false,
     uptime: process.uptime(),
-    guilds: client.spaces?.cache?.size ?? 0,
     spaces: client.spaces?.cache?.size ?? 0,
+    // Tells the Strafe bot apart from the Fluxer bot on the same host.
+    bot: 'strafe',
+    prefix: apiPrefix || '/',
     timestamp: Date.now(),
   };
 }
 
 export default function createApiServer(client) {
   const app = express();
-  const port = Number(process.env.API_PORT) || 4000;
+  // Dokploy may set PORT instead of API_PORT. Accept both.
+  const port =
+    Number(process.env.API_PORT) || Number(process.env.PORT) || 4001;
   const apiKey = process.env.API_KEY;
   const allowedOrigin = process.env.WEBSITE_URL || 'http://localhost:3000';
 
@@ -57,7 +61,7 @@ export default function createApiServer(client) {
 
   for (const base of bases) {
     app.get(`${base}/health`, (_req, res) => {
-      res.json(getBotStatus(client));
+      res.json(getBotStatus(client, apiPrefix));
     });
 
     for (const [mountPath, router] of routers) {
@@ -90,7 +94,7 @@ export default function createApiServer(client) {
 
   wss.on('connection', (ws) => {
     try {
-      ws.send(JSON.stringify(getBotStatus(client)));
+      ws.send(JSON.stringify(getBotStatus(client, apiPrefix)));
     } catch (err) {
       console.error('[API] :: Failed to send initial WS status:', err);
     }
@@ -98,7 +102,7 @@ export default function createApiServer(client) {
     const interval = setInterval(() => {
       if (ws.readyState === ws.OPEN) {
         try {
-          ws.send(JSON.stringify(getBotStatus(client)));
+          ws.send(JSON.stringify(getBotStatus(client, apiPrefix)));
         } catch (err) {
           console.error('[API] :: Failed to send WS status:', err);
           clearInterval(interval);
