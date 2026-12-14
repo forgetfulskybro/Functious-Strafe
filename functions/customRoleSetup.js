@@ -329,7 +329,7 @@ function validateRoles(roles, guild, me) {
 function targetLink(message, fallbackGuildId = null) {
   const guildId = fallbackGuildId || message?.spaceId || message?.space?.id || '@me';
   const channelId = message?.roomId || message?.room?.id || '';
-  return `https://app.strafe.chat/channels/${guildId}/${channelId}/${message?.id || ''}`;
+  return `https://app.strafe.chat/spaces/${guildId}/rooms/${channelId}/${message?.id || ''}`;
 }
 
 function listRoles(roles) {
