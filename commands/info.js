@@ -53,26 +53,6 @@ export default {
     const spaces = client.spaces.cache.size;
     const library = dependencies['@strafechat/strafe.js'] ?? 'unknown';
 
-    const features = [
-      'Birthdays',
-      'Space Birthdays',
-      'Giveaways',
-      'Polls',
-      'Events',
-      'Forms',
-      'Tags',
-      'Temp Channels',
-      'Reaction Roles',
-      'Auto Roles',
-      'Bypass Roles',
-      'Sticky Messages',
-      'Media Channels',
-      'Scheduled Messages',
-      'Reminders',
-      'Timezones',
-      'Command Policies',
-    ];
-
     const embed = baseEmbed(client, db?.theme)
       .setAuthor({ name: 'Information' })
       .addFields(
@@ -99,11 +79,6 @@ export default {
           inline: true,
         },
       )
-      .addFields({
-        name: '**Features**',
-        value: features.join(' • '),
-        inline: false,
-      })
       .addFields({
         name: '**Links**',
         value: [
