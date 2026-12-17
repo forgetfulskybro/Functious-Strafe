@@ -1,22 +1,14 @@
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req0 from './messageSource.js';
-const {parseMessageLink, fetchMessage, SNOWFLAKE_REGEX} = { ...(__req0.default ?? {}), ...__req0 };
-import * as __req1 from './customRoleSetup.js';
-const {validateRoles, targetLink} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../api/trackSettings.js';
-const {trackResource} = { ...(__req2.default ?? {}), ...__req2 };
-import { addPanel, updatePanel } from './panels.js';
+const getRoom = require('./getRoom.js').default;
+
+const {parseMessageLink, fetchMessage, SNOWFLAKE_REGEX} = require('./messageSource.js');
+const {validateRoles, targetLink} = require('./customRoleSetup.js').default;
+const {trackResource} = require('../api/trackSettings.js');
+const { addPanel, updatePanel } = require('./panels.js');
 
 const MAX_ROLES = 30;
 
-// The library keeps reactions in a manager, not in an array.
 function reactionsOf(message) {
   const manager = message?.reactions;
   if (!manager) return [];
@@ -69,8 +61,6 @@ function messageText(message) {
 
 function displayEmoji(emoji) {
   if (!emoji) return '';
-  // A custom emoji may not be in the space cache, so its name can be missing.
-  // Then store the server form, which the reaction handler also matches on.
   if (emoji.id) {
     return emoji.name
       ? `<${emoji.animated ? 'a' : ''}:${emoji.name}:${emoji.id}>`
@@ -79,8 +69,6 @@ function displayEmoji(emoji) {
   return emoji.name ? String(emoji.name) : '';
 }
 
-// Matches an emoji by its id, never by its name. Strafe does not always send
-// the name of a custom emoji, and the message text can use another name.
 function emojiKeyOf(token) {
   const value = String(token ?? '').trim();
 
@@ -271,8 +259,6 @@ async function recreateReactionRoles(client, message, db, token) {
 
   let targetMessage = target.message;
 
-  // A REST fetch can leave out the reactions, so read the message again when
-  // the list is empty. This is cheap and only runs on the error path.
   if (reactionsOf(targetMessage).length === 0 && typeof targetMessage?.fetch === 'function') {
     const fresh = await targetMessage.fetch(true).catch(() => null);
     if (fresh) targetMessage = fresh;
@@ -341,7 +327,6 @@ async function recreateReactionRoles(client, message, db, token) {
     ...(existing?.custom ? { custom: true } : {}),
   };
 
-  // addPanel creates the space row when the database is empty.
   const saved = existing
     ? await updatePanel(client, message.spaceId, targetMessage.id, entry).catch(() => null)
     : await addPanel(client, message.spaceId, entry).catch(() => null);

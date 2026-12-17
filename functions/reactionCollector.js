@@ -1,5 +1,7 @@
-import { EventEmitter } from 'node:events';
-import { Collection } from '@strafechat/strafe.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EventEmitter } = require('node:events');
+const { Collection } = require('@strafechat/strafe.js');
 
 export default class ReactionCollector extends EventEmitter {
   constructor(client, options = {}) {

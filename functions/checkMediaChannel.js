@@ -1,15 +1,9 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { UPVOTE, DOWNVOTE, URL_REGEX, IMAGE_EXTS, VIDEO_EXTS } from './mediaShared.js';
-import { ensureMediaSticky } from './mediaSticky.js';
-import * as __req1 from './createThread.js';
+const { UPVOTE, DOWNVOTE, URL_REGEX, IMAGE_EXTS, VIDEO_EXTS } = require('./mediaShared.js');
+const { ensureMediaSticky } = require('./mediaSticky.js');
 
-const createThread = __req1.default ?? __req1;
+const createThread = require('./createThread.js').default;
 
 function extOf(value) {
   const name = String(value ?? "").split(/[?#]/)[0];

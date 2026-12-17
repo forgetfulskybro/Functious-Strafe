@@ -1,8 +1,10 @@
-import { RuntimeError, LimitError } from './errors.js';
-import { tokenize } from './lexer.js';
-import { Parser } from './parser.js';
-import { createStdlib, isEmbed, toStr, toNum, toBool, fmtNum, typeName } from './stdlib.js';
-import { EmbedBuilder } from './embed.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { RuntimeError, LimitError } = require('./errors.js');
+const { tokenize } = require('./lexer.js');
+const { Parser } = require('./parser.js');
+const { createStdlib, isEmbed, toStr, toNum, toBool, fmtNum, typeName } = require('./stdlib.js');
+const { EmbedBuilder } = require('./embed.js');
 
 class BreakSignal {}
 class ContinueSignal {}

@@ -1,8 +1,10 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import PollDB from '../models/polls.js';
-import { handleDelete } from '../functions/checkPolls.js';
-import { uploadPollImage } from '../functions/pollImage.js';
-import { collectTooMuch, formatDuration } from '../functions/poll.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const PollDB = require('../models/polls.js').default;
+const { handleDelete } = require('../functions/checkPolls.js');
+const { uploadPollImage } = require('../functions/pollImage.js');
+const { collectTooMuch, formatDuration } = require('../functions/poll.js');
 
 const emojis = [
   { name: '1️⃣', id: 0 },

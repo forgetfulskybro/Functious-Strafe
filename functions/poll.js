@@ -1,7 +1,9 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import Canvas from 'canvas';
-import PollDB from '../models/polls.js';
-import { uploadPollImage } from './pollImage.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const Canvas = require('canvas');
+const PollDB = require('../models/polls.js').default;
+const { uploadPollImage } = require('./pollImage.js');
 
 const FONT = 'Arial';
 const COLORS = {

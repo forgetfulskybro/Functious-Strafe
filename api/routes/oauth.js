@@ -1,5 +1,7 @@
-import { Router } from 'express';
-import { makeRequireApiKey } from '../middleware.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { makeRequireApiKey } = require('../middleware.js');
 
 const STRAFE_API = process.env.STRAFE_API_URL || 'https://app.strafe.chat/api';
 

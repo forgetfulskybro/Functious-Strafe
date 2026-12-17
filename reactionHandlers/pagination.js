@@ -1,4 +1,6 @@
-import { resolveRoom } from '../functions/reply.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { resolveRoom } = require('../functions/reply.js');
 
 export default async function pagination(client, reaction, user) {
   const state = client.paginate.get(user.id);

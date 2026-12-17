@@ -1,4 +1,6 @@
-import { resolveRoom } from './reply.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { resolveRoom } = require('./reply.js');
 
 export function reactionKey(emoji) {
   const value = String(emoji ?? '').trim();

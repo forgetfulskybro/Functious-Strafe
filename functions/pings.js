@@ -1,4 +1,6 @@
-import mongoose from 'mongoose';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const mongoose = require('mongoose');
 
 export default async function pings(client) {
   const start = Date.now();

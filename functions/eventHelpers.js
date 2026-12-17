@@ -1,25 +1,15 @@
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req4 from './dhms.js';
-const dhms = __req4.default ?? __req4;
-import * as __req1 from './syncReactions.js';
-const {reactionKey} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from './spaceBirthday.js';
-const {getTimeZoneParts, zonedTimeToUtc} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req5 from '../models/eventRsvps.js';
-const EventRsvps = __req5.default ?? __req5;
-import * as __req6 from '../models/events.js';
-const Events = __req6.default ?? __req6;
-import * as __req3 from './dashboardHelp.js';
+const getRoom = require('./getRoom.js').default;
 
-import { applyVars } from './text.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const dhms = require('./dhms.js').default;
+const {reactionKey} = require('./syncReactions.js');
+const {getTimeZoneParts, zonedTimeToUtc} = require('./spaceBirthday.js').default;
+const EventRsvps = require('../models/eventRsvps.js').default;
+const Events = require('../models/events.js').default;
+
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.events.adminOnly": "You need the **Manage Guild** permission to create events.",
   "Commands.events.attendance": "Attendance",
@@ -107,7 +97,7 @@ const MESSAGES = {
 function __text(key, vars = {}) {
   return applyVars(MESSAGES[key] ?? key, vars);
 }
-const {dashboardHelpText} = { ...(__req3.default ?? {}), ...__req3 };
+const {dashboardHelpText} = require('./dashboardHelp.js');
 
 const RELATIVE_DURATION = /^(?:\d+(?:\.\d+)?[smhdw])+$/i;
 const ISO_LIKE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?$/;

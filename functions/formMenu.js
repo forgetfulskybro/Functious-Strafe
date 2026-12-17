@@ -1,19 +1,12 @@
-import getRoom from './getRoom.js';
-import { clearReactions, removeReactionEmoji, removeReaction } from './reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req2 from '../models/forms.js';
-const Forms = __req2.default ?? __req2;
-import * as __req3 from './dhms.js';
-const dhms = __req3.default ?? __req3;
-import * as __req1 from './formHelpers.js';
-const {CHOICE_EMOJIS, formT, resolveForm, buildPanelEmbed,} = { ...(__req1.default ?? {}), ...__req1 };
+const getRoom = require('./getRoom.js').default;
+const { clearReactions, removeReactionEmoji, removeReaction } = require('./reactionActions.js');
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const Forms = require('../models/forms.js').default;
+const dhms = require('./dhms.js').default;
+const {CHOICE_EMOJIS, formT, resolveForm, buildPanelEmbed} = require('./formHelpers.js').default;
 
 const NAV_EMOJIS = ["⏪", "⬅️", "➡️", "⏩"];
 const FIELD_EMOJIS = CHOICE_EMOJIS;

@@ -1,9 +1,11 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import { runTagSafe } from '../interpreter/index.js';
-import { trackGuildUpdates } from '../api/trackSettings.js';
-import { resolveSource } from './messageSource.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-import { applyVars } from './text.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const { runTagSafe } = require('../interpreter/index.js');
+const { trackGuildUpdates } = require('../api/trackSettings.js');
+const { resolveSource } = require('./messageSource.js');
+
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.tags.alreadyExists": "A tag with the name \"{name}\" already exists.",
   "Commands.tags.anyTriggerTagAlready": "`{name}` is already **{state}** as an anywhere trigger.",

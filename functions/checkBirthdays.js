@@ -1,19 +1,10 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
 const mongoose = require("mongoose");
-import * as __req2 from '../models/users.js';
-const UserDB = __req2.default ?? __req2;
-import * as __req3 from '../models/guilds.js';
-const GuildDB = __req3.default ?? __req3;
-import * as __req0 from './birthdayHelpers.js';
-const {buildBirthdayAnnouncementPayload} = { ...(__req0.default ?? {}), ...__req0 };
-import * as __req1 from './checkSpaceBirthdays.js';
-const {stopSpaceBirthdayCheck} = { ...(__req1.default ?? {}), ...__req1 };
+const UserDB = require('../models/users.js').default;
+const GuildDB = require('../models/guilds.js').default;
+const {buildBirthdayAnnouncementPayload} = require('./birthdayHelpers.js').default;
+const {stopSpaceBirthdayCheck} = require('./checkSpaceBirthdays.js').default;
 
 let clientRef = null;
 const birthdayQueue = new Map();

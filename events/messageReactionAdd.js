@@ -1,21 +1,23 @@
-import collectorHandler from '../reactionHandlers/collector.js';
-import editCollectorHandler from '../reactionHandlers/editCollector.js';
-import roleReaction from '../reactionHandlers/roleReaction.js';
-import pagination from '../reactionHandlers/pagination.js';
-import pollHandler from '../reactionHandlers/poll.js';
-import reminderReaction from '../reactionHandlers/reminderReaction.js';
-import eventHandler from '../reactionHandlers/event.js';
-import formHandler from '../reactionHandlers/form.js';
-import giveawayHandler from '../reactionHandlers/giveaway.js';
-import mediaRating from '../reactionHandlers/mediaRating.js';
-import timezoneHandler from '../reactionHandlers/timezone.js';
-import scheduleCollectorHandler from '../reactionHandlers/scheduleCollector.js';
-import customCollectorHandler from '../reactionHandlers/customCollector.js';
-import manageVCHandler from '../reactionHandlers/manageVC.js';
-import Giveaways from '../models/giveaways.js';
-import { WATCH_EMOJI } from '../functions/checkReactionReminders.js';
-import parseTime from '../functions/parseTime.js';
-import { MANAGE_REACTIONS } from '../functions/managePanel.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const collectorHandler = require('../reactionHandlers/collector.js').default;
+const editCollectorHandler = require('../reactionHandlers/editCollector.js').default;
+const roleReaction = require('../reactionHandlers/roleReaction.js').default;
+const pagination = require('../reactionHandlers/pagination.js').default;
+const pollHandler = require('../reactionHandlers/poll.js').default;
+const reminderReaction = require('../reactionHandlers/reminderReaction.js').default;
+const eventHandler = require('../reactionHandlers/event.js').default;
+const formHandler = require('../reactionHandlers/form.js').default;
+const giveawayHandler = require('../reactionHandlers/giveaway.js').default;
+const mediaRating = require('../reactionHandlers/mediaRating.js').default;
+const timezoneHandler = require('../reactionHandlers/timezone.js').default;
+const scheduleCollectorHandler = require('../reactionHandlers/scheduleCollector.js').default;
+const customCollectorHandler = require('../reactionHandlers/customCollector.js').default;
+const manageVCHandler = require('../reactionHandlers/manageVC.js').default;
+const Giveaways = require('../models/giveaways.js').default;
+const { WATCH_EMOJI } = require('../functions/checkReactionReminders.js');
+const parseTime = require('../functions/parseTime.js').default;
+const { manageReactionAction } = require('../functions/managePanel.js');
 
 export default async (client, reaction, user) => {
   if (!reaction || !user) return;
@@ -67,12 +69,9 @@ export default async (client, reaction, user) => {
     }
   }
 
-  const voiceUser = client.observedVoiceUsers.get(user.id);
-  if (
-    voiceUser &&
-    MANAGE_REACTIONS.includes(emojiName)
-  ) {
-    return manageVCHandler(client, reaction, user.id, emojiName).catch(() => {});
+  const manageAction = manageReactionAction(reaction);
+  if (manageAction) {
+    return manageVCHandler(client, reaction, user.id, manageAction).catch(() => {});
   }
 
   if (await pagination(client, reaction, user).catch(() => false)) return;

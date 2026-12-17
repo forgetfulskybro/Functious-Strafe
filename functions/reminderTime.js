@@ -1,4 +1,6 @@
-import * as chrono from 'chrono-node';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const chrono = require('chrono-node');
 
 const timeRegex =
   /(?:(?<months>\d+)mo)?(?:(?<weeks>\d+)w)?(?:(?<days>\d+)d)?(?:(?<hours>\d+)h)?(?:(?<minutes>\d+)m)?(?:(?<seconds>\d+)s)?/i;

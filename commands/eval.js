@@ -1,6 +1,8 @@
-import { inspect } from 'node:util';
-import Paginator from '../functions/pagination.js';
-import { baseEmbed } from '../functions/embeds.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { inspect } = require('node:util');
+const Paginator = require('../functions/pagination.js').default;
+const { baseEmbed } = require('../functions/embeds.js');
 
 const REDACTED = 'null';
 const SECRET_KEY_NAMES =

@@ -1,7 +1,9 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { fileURLToPath } = require('node:url');
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -27,9 +29,11 @@ function filesOf(type) {
   }
 }
 
-async function importFresh(file) {
-  const url = `${pathToFileURL(file).href}?v=${Date.now()}`;
-  return import(url);
+function importFresh(file) {
+  try {
+    delete require.cache[require.resolve(file)];
+  } catch {}
+  return require(file);
 }
 
 async function reloadOne(client, type, name) {

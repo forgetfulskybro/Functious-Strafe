@@ -1,11 +1,7 @@
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
+const getRoom = require('./getRoom.js').default;
+
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const NEGATIVE_TTL_MS = 15 * 60 * 1000;
 const FETCH_DELAY_MS = 250;

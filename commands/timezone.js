@@ -1,17 +1,10 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req2 from '../functions/getMember.js';
-const getMember = __req2.default ?? __req2;
-import * as __req1 from '../api/trackSettings.js';
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const getMember = require('../functions/getMember.js').default;
 
-import { applyVars } from '../functions/text.js';
-const {trackGuildUpdates} = { ...(__req1.default ?? {}), ...__req1 };
+const { applyVars } = require('../functions/text.js');
+const {trackGuildUpdates} = require('../api/trackSettings.js');
 
 function isValid(tz) {
   if (!Intl || !Intl.DateTimeFormat().resolvedOptions().timeZone) {

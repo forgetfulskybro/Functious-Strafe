@@ -1,5 +1,7 @@
-import { removeChannel } from '../functions/checkReactionReminders.js';
-import cleanupRoom from '../functions/cleanupRoomDelete.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { removeChannel } = require('../functions/checkReactionReminders.js');
+const cleanupRoom = require('../functions/cleanupRoomDelete.js').default;
 
 export default async (client, room) => {
   if (!room?.spaceId) return;

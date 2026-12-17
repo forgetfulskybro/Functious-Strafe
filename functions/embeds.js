@@ -1,4 +1,6 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
 export const THEME = '#A52F05';
 export const ERROR = '#FF0000';

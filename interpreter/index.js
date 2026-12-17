@@ -1,6 +1,8 @@
-import { parse } from './parser.js';
-import { Interpreter } from './interpreter.js';
-import { FluxerError, RuntimeError } from './errors.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { parse } = require('./parser.js');
+const { Interpreter } = require('./interpreter.js');
+const { FluxerError, RuntimeError } = require('./errors.js');
 
 const DEFAULT_LIMITS = Object.freeze({
   maxSteps: 200000,

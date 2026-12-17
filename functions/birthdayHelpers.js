@@ -1,13 +1,8 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
-import { applyVars } from './text.js';
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.birthday.announceDesc": "Happy {age}birthday from the **{guild}** space!",
   "Commands.birthday.announceTitle": "Member Birthday",

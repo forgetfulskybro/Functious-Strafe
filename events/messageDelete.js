@@ -1,6 +1,8 @@
-import PollDB from '../models/polls.js';
-import Giveaways from '../models/giveaways.js';
-import { handleDelete } from '../functions/checkPolls.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const PollDB = require('../models/polls.js').default;
+const Giveaways = require('../models/giveaways.js').default;
+const { handleDelete } = require('../functions/checkPolls.js');
 
 export default async (client, message) => {
   const messageId = message?.id;

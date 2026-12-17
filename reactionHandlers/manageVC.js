@@ -1,31 +1,112 @@
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../functions/errorHandler.js';
-const errorHandler = __req1.default ?? __req1;
+const getRoom = require('../functions/getRoom.js').default;
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
-export default async (client, message, userId, emojiId) => {
-  if (client.manageVC.get(userId)) return;
-  
-  const emote = message.emoji?.id ? `<:${emojiId}:${message.emoji.id}>` : emojiId;
-  const source = message.message;
-  const connected = client.observedVoiceUsers.get(userId);
-  const db = await client.database.getGuild(connected.spaceId);
-  const tempVC = db.tempChannels?.find((vc) => vc.channelId === connected.roomId);
-  if (!tempVC || tempVC.ownerId !== userId) return;
-  
-  const guild = client.spaces.resolve(connected.spaceId);
+const errorHandler = require('../functions/errorHandler.js').default;
+
+function entryRoomId(entry) {
+  return typeof entry === 'string' ? entry : (entry?.channelId ?? entry?.id ?? null);
+}
+
+function clearManageSession(client, userId, endedText = null) {
+  const session = client.manageVC.get(userId);
+  if (!session) return;
+  if (session.timeout) clearTimeout(session.timeout);
+  client.manageVC.delete(userId);
+  if (endedText && session.prompt?.edit) {
+    const payload = { content: endedText };
+    if (session.embed) payload.embeds = [session.embed];
+    session.prompt.edit(payload).catch(() => {});
+  }
+}
+
+function startManageSession(client, userId, data, prompt, embed) {
+  clearManageSession(client, userId, "This message collector has ended");
+  const session = { ...data, prompt, embed, timeout: null };
+  session.timeout = setTimeout(() => {
+    if (client.manageVC.get(userId) !== session) return;
+    client.manageVC.delete(userId);
+    prompt?.edit?.({ content: "This message collector has ended", embeds: [embed] }).catch(() => {});
+  }, 60000);
+  client.manageVC.set(userId, session);
+  return session;
+}
+
+async function resolveTempVoice(client, guild, db, userId) {
+  const spaceId = guild.id;
+  const userIdStr = String(userId);
+  const tempChannels = Array.isArray(db.tempChannels) ? db.tempChannels : [];
+  const candidates = tempChannels.filter(
+    (entry) => !entry?.ownerId || entry.ownerId === userId,
+  );
+  const findTemp = (roomId) => candidates.find((entry) => entryRoomId(entry) === roomId) ?? null;
+
+  const observed =
+    client.observedVoiceUsers.get(userId) ??
+    client.observedVoiceBots.get(userId) ??
+    null;
+  if (observed?.spaceId === spaceId && observed?.roomId) {
+    const tempVC = findTemp(observed.roomId);
+    if (tempVC) return { tempVC, connected: observed };
+  }
+
+  const cachedState = guild.voiceStates?.cache?.get?.(userId);
+  if (cachedState?.roomId) {
+    const tempVC = findTemp(cachedState.roomId);
+    if (tempVC) {
+      const connected = { userId, roomId: cachedState.roomId, spaceId };
+      client.observedVoiceUsers.set(userId, connected);
+      return { tempVC, connected };
+    }
+  }
+
+  for (const entry of candidates) {
+    const roomId = entryRoomId(entry);
+    if (!roomId) continue;
+    let states = null;
+    try {
+      states = await guild.voiceStates.fetch(roomId);
+    } catch {
+      continue;
+    }
+    for (const state of states?.values?.() ?? []) {
+      if (String(state?.id ?? state?.userId) === userIdStr) {
+        const connected = { userId, roomId, spaceId };
+        client.observedVoiceUsers.set(userId, connected);
+        return { tempVC: entry, connected };
+      }
+    }
+  }
+
+  return null;
+}
+
+export default async (client, message, userId, action) => {
+  const source = message.message ?? message;
+  const observed =
+    client.observedVoiceUsers.get(userId) ??
+    client.observedVoiceBots.get(userId) ??
+    null;
+  const spaceId = source?.spaceId ?? source?.space?.id ?? observed?.spaceId ?? null;
+  if (!spaceId) return;
+  const db = await client.database.getGuild(spaceId).catch(() => null);
+  if (!db) return;
+  let guild = client.spaces.resolve(spaceId) ?? null;
+  if (!guild) guild = await client.spaces.fetch(spaceId).catch(() => null);
+  if (!guild) return;
+
+  const resolved = await resolveTempVoice(client, guild, db, userId);
+  if (!resolved) return;
+  const { tempVC, connected } = resolved;
+  if (tempVC.ownerId && tempVC.ownerId !== userId) return;
+
+  clearManageSession(client, userId, "This message collector has ended");
   
   let result;
   let type;
-  switch (emote) {
-    case "✏️":
+  switch (action) {
+    case "rename":
       type = "channelName";
       result = new EmbedBuilder()
         .setColor(db.theme)
@@ -34,7 +115,7 @@ export default async (client, message, userId, emojiId) => {
 **Time limit:** 1 minute`);
       break;
     
-    case "👥":
+    case "limit":
       type = "userLimit";
       result = new EmbedBuilder()
         .setColor(db.theme)
@@ -46,7 +127,7 @@ export default async (client, message, userId, emojiId) => {
 **Time limit:** 1 minute`);
       break;
     
-    case "⛔":
+    case "block":
       type = "blockUser";
       result = new EmbedBuilder()
         .setColor(db.theme)
@@ -57,7 +138,7 @@ If they are currently in your channel, they will be removed.\n\n**How to cancel:
 **Time limit:** 1 minute`);
       break;
     
-    case "✅":
+    case "unblock":
       type = "unblockUser";
       result = new EmbedBuilder()
         .setColor(db.theme)
@@ -68,7 +149,7 @@ This will remove any block on the user.\n\n**How to cancel:** Type "cancel"
 **Time limit:** 1 minute`);
       break;
     
-    case "🌍":
+    case "region":
       const regionMap = {
         'automatic': 'automatic',
         'australia': 'australia',
@@ -121,7 +202,7 @@ This will remove any block on the user.\n\n**How to cancel:** Type "cancel"
 **Time limit:** 1 minute`);
       break;
 
-    case "👑":
+    case "transfer":
       type = "transferOwner";
       result = new EmbedBuilder()
         .setColor(db.theme)
@@ -130,7 +211,7 @@ This will remove any block on the user.\n\n**How to cancel:** Type "cancel"
 **Time limit:** 1 minute`);
       break;
 
-    case "❌":
+    case "close":
       type = "closeChannel";
       result = new EmbedBuilder()
         .setColor(db.theme)
@@ -139,7 +220,7 @@ This will remove any block on the user.\n\n**How to cancel:** Type "cancel"
 **Time limit:** 1 minute`);
       break;
 
-    case "🔒":
+    case "private":
       try {
         const channel = guild.rooms.resolve(connected.roomId);
         const everyone = guild.roles.everyone ?? guild.roles.cache.find((r) => r.name === "@everyone");
@@ -188,35 +269,36 @@ This will remove any block on the user.\n\n**How to cancel:** Type "cancel"
 
       if (channelTarget && typeof channelTarget.send === "function") {
         channelTarget.send({ content: `<@${userId}>`, embeds: [result] }).then((d) => {
-          if (type !== "private") client.manageVC.set(userId, { type, channelId: connected.roomId, guildId: connected.spaceId, inChannel: true, prompt: d });
-          const timeout = setTimeout(() => {
-            if (client.manageVC.get(userId)) {
-              d.edit({ content: "This message collector has ended", embeds: [result] });
-              client.manageVC.delete(userId)
-            }
-          }, 60000);
-
-          connected.timeout = timeout;
+          if (type !== "private") {
+            startManageSession(
+              client,
+              userId,
+              { type, channelId: connected.roomId, guildId: connected.spaceId, inChannel: true },
+              d,
+              result,
+            );
+          }
         }).catch(() => {});
         return;
       }
     }
 
     const user = client.users.resolve(userId);
+    if (!user) return;
     try {
       const DM = await user.createPM();
-      await DM.send({ embeds: [result] }).then((d) => { 
-        if (type !== "private") client.manageVC.set(userId, { type, channelId: connected.roomId, guildId: connected.spaceId })
-        const timeout = setTimeout(() => {
-          if (client.manageVC.get(userId)) {
-            d.edit({ content: "This message collector has ended", embeds: [result] });
-            client.manageVC.delete(userId)
-          }
-        }, 60000);
-        
-        connected.timeout = timeout;
-      })
+      const d = await DM.send({ embeds: [result] });
+      if (type !== "private") {
+        startManageSession(
+          client,
+          userId,
+          { type, channelId: connected.roomId, guildId: connected.spaceId, inChannel: false },
+          d,
+          result,
+        );
+      }
     } catch (e) {
+      console.log(e)
       if (client.reactions.get(userId)) return;
       const fallbackChannel = db.config?.manage
         ? guild.rooms.resolve(db.config.manage)

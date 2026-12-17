@@ -1,12 +1,10 @@
-import { addPanel } from '../functions/panels.js';
-import syncReactions from '../functions/syncReactions.js';
-import { infoEmbed, panelEmbed, successEmbed } from '../functions/embeds.js';
-import { resolveRoom, sendTo } from '../functions/reply.js';
-import {
-  emojiSpaceError,
-  removeReactionIfPossible,
-  validateReactionEmojiSpace,
-} from '../functions/reactionEmoji.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { addPanel } = require('../functions/panels.js');
+const syncReactions = require('../functions/syncReactions.js').default;
+const { infoEmbed, panelEmbed, successEmbed } = require('../functions/embeds.js');
+const { resolveRoom, sendTo } = require('../functions/reply.js');
+const { emojiSpaceError, removeReactionIfPossible, validateReactionEmojiSpace } = require('../functions/reactionEmoji.js');
 
 const FIRST_ROLE = /\{role:\s*.*?\s*\}/i;
 const FEEDBACK_MS = 7000;

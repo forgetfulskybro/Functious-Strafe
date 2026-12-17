@@ -1,21 +1,16 @@
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import Paginator from '../functions/pagination.js';
-import { runTagSafe } from '../interpreter/index.js';
-import { trackGuildUpdates } from '../api/trackSettings.js';
-import { executeTag, buildTagContext, resolveTagSource, parseTagEmbedData } from '../functions/tagExecution.js';
-import { refreshGuild } from '../functions/tagIndex.js';
-import { parseMessageLink } from '../functions/messageSource.js';
-import { dashboardHelpText } from '../functions/dashboardHelp.js';
-import {
-  parseTriggerContent,
-  normalizeTriggerContent,
-  normalizeTriggerRegexFlags,
-  validateTriggerRegex,
-  parseTriggerRegexLiteral,
-  formatTriggerRegex,
-} from '../functions/tagOptions.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-import { applyVars } from '../functions/text.js';
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Paginator = require('../functions/pagination.js').default;
+const { runTagSafe } = require('../interpreter/index.js');
+const { trackGuildUpdates } = require('../api/trackSettings.js');
+const { executeTag, buildTagContext, resolveTagSource, parseTagEmbedData } = require('../functions/tagExecution.js');
+const { refreshGuild } = require('../functions/tagIndex.js');
+const { parseMessageLink } = require('../functions/messageSource.js');
+const { dashboardHelpText } = require('../functions/dashboardHelp.js');
+const { parseTriggerContent, normalizeTriggerContent, normalizeTriggerRegexFlags, validateTriggerRegex, parseTriggerRegexLiteral, formatTriggerRegex } = require('../functions/tagOptions.js');
+
+const { applyVars } = require('../functions/text.js');
 
 const TAG_TYPES = ["text", "embed", "script"];
 const TAG_NAME_MAX = 32;

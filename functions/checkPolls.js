@@ -1,8 +1,11 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import PollDB from '../models/polls.js';
-import Polls, { collectTooMuch } from './poll.js';
-import { uploadPollImage } from './pollImage.js';
-import { resolveRoom } from './reply.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const PollDB = require('../models/polls.js').default;
+const Polls = require('./poll.js').default;
+const { collectTooMuch } = require('./poll.js');
+const { uploadPollImage } = require('./pollImage.js');
+const { resolveRoom } = require('./reply.js');
 
 const MAX_TIMEOUT = 2_147_000_000;
 const timers = new Map();

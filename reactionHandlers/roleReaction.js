@@ -1,5 +1,7 @@
-import { getPanel } from '../functions/panels.js';
-import { reactionKey } from '../functions/syncReactions.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { getPanel } = require('../functions/panels.js');
+const { reactionKey } = require('../functions/syncReactions.js');
 
 function displayEmoji(reaction, emojiId) {
   const emoji = reaction.emoji;

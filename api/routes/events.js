@@ -1,10 +1,12 @@
-import { Router } from 'express';
-import Events from '../../models/events.js';
-import EventRsvps from '../../models/eventRsvps.js';
-import { makeRequireApiKey } from '../middleware.js';
-import { trackResource, actorFromReq } from '../trackSettings.js';
-import eventHelpers from '../../functions/eventHelpers.js';
-import dhms from '../../functions/dhms.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const Events = require('../../models/events.js').default;
+const EventRsvps = require('../../models/eventRsvps.js').default;
+const { makeRequireApiKey } = require('../middleware.js');
+const { trackResource, actorFromReq } = require('../trackSettings.js');
+const eventHelpers = require('../../functions/eventHelpers.js').default;
+const dhms = require('../../functions/dhms.js').default;
 
 const {
   parseEventWhen,

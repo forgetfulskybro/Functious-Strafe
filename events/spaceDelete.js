@@ -1,6 +1,8 @@
-import { removeGuild as removeReminderGuild } from '../functions/checkReactionReminders.js';
-import { removeGuild as removeTagGuild } from '../functions/tagIndex.js';
-import cleanupSpace from '../functions/cleanupSpaceDelete.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { removeGuild: removeReminderGuild } = require('../functions/checkReactionReminders.js');
+const { removeGuild: removeTagGuild } = require('../functions/tagIndex.js');
+const cleanupSpace = require('../functions/cleanupSpaceDelete.js').default;
 
 export default async (client, space) => {
   if (!space?.id) return;

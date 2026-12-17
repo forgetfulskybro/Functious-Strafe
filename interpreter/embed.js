@@ -1,4 +1,6 @@
-import { RuntimeError } from './errors.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { RuntimeError } = require('./errors.js');
 
 const NAMED_COLORS = {
   default: 0,

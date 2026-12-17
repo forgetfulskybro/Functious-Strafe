@@ -1,4 +1,6 @@
-import timedRoles from '../functions/checkTimedRoles.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const timedRoles = require('../functions/checkTimedRoles.js').default;
 
 export default async (client, member) => {
   if (!member || member.user?.bot) return;

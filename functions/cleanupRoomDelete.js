@@ -1,20 +1,10 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req4 from '../models/giveaways.js';
-const Giveaways = __req4.default ?? __req4;
-import * as __req5 from '../models/polls.js';
-const Polls = __req5.default ?? __req5;
-import * as __req1 from '../api/trackSettings.js';
-const {trackGuildUpdates, trackResource} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/checkReactionReminders.js';
-const {removeChannel} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from '../functions/stickyMessages.js';
-const {removeChannelStickies} = { ...(__req3.default ?? {}), ...__req3 };
+const Giveaways = require('../models/giveaways.js').default;
+const Polls = require('../models/polls.js').default;
+const {trackGuildUpdates, trackResource} = require('../api/trackSettings.js');
+const {removeChannel} = require('../functions/checkReactionReminders.js');
+const {removeChannelStickies} = require('../functions/stickyMessages.js').default;
 
 const UNKNOWN = "Unknown (Deleted manually)";
 

@@ -1,22 +1,19 @@
-import { Router } from 'express';
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import { randomUUID } from 'node:crypto';
-import { makeRequireApiKey } from '../middleware.js';
-import PollInstance from '../../functions/poll.js';
-import { trackGuildUpdates, trackResource, actorFromReq } from '../trackSettings.js';
-import launchpad from '../../functions/launchpad.js';
-import UserDB from '../../models/users.js';
-import birthdayHelpers from '../../functions/birthdayHelpers.js';
-import spaceBirthdayHelpers from '../../functions/spaceBirthday.js';
-import { refreshGuild as refreshTagIndex } from '../../functions/tagIndex.js';
-import {
-  parseTriggerContent,
-  normalizeTriggerRegex,
-  validateTriggerRegexFlags,
-  validateTriggerRegex,
-} from '../../functions/tagOptions.js';
-import stickyMessages from '../../functions/stickyMessages.js';
-import { syncMediaChannelStickies } from '../../functions/mediaSticky.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const { randomUUID } = require('node:crypto');
+const { makeRequireApiKey } = require('../middleware.js');
+const PollInstance = require('../../functions/poll.js').default;
+const { trackGuildUpdates, trackResource, actorFromReq } = require('../trackSettings.js');
+const launchpad = require('../../functions/launchpad.js').default;
+const UserDB = require('../../models/users.js').default;
+const birthdayHelpers = require('../../functions/birthdayHelpers.js').default;
+const spaceBirthdayHelpers = require('../../functions/spaceBirthday.js').default;
+const { refreshGuild: refreshTagIndex } = require('../../functions/tagIndex.js');
+const { parseTriggerContent, normalizeTriggerRegex, validateTriggerRegexFlags, validateTriggerRegex } = require('../../functions/tagOptions.js');
+const stickyMessages = require('../../functions/stickyMessages.js').default;
+const { syncMediaChannelStickies } = require('../../functions/mediaSticky.js');
 
 const { nextBirthdayTimestamp, buildBirthdayAnnouncementPayload } = birthdayHelpers;
 const { getGuildCreationDate } = spaceBirthdayHelpers;

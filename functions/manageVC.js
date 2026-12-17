@@ -1,21 +1,35 @@
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../functions/errorHandler.js';
-const errorHandler = __req1.default ?? __req1;
-import * as __req2 from '../functions/getMember.js';
+const getRoom = require('./getRoom.js').default;
 
-import { applyVars } from './text.js';
-const getMember = __req2.default ?? __req2;
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const errorHandler = require('../functions/errorHandler.js').default;
+
+const { applyVars } = require('./text.js');
+const getMember = require('../functions/getMember.js').default;
+
+function clearSessionTimeout(client, userId, session) {
+  if (session?.timeout) {
+    clearTimeout(session.timeout);
+    session.timeout = null;
+  }
+  const observed =
+    client.observedVoiceUsers?.get(userId) ??
+    client.observedVoiceBots?.get(userId) ??
+    null;
+  if (observed?.timeout) {
+    clearTimeout(observed.timeout);
+    observed.timeout = null;
+  }
+}
 
 async function processError(client, error, message) {
-  client.manageVC.delete(message.author.id);
+  const userId = message?.author?.id;
+  if (userId) {
+    const session = client.manageVC.get(userId);
+    clearSessionTimeout(client, userId, session);
+    client.manageVC.delete(userId);
+  }
   return await errorHandler({
     type: "function",
     message,
@@ -25,7 +39,13 @@ async function processError(client, error, message) {
 } 
 
 function sendReply(message, MVC, payload, endSession) {
-  const sent = Promise.resolve().then(() => message.reply(payload)).catch(() => null);
+  const send = () => {
+    if (!MVC?.inChannel && typeof message.room?.send === "function") {
+      return message.room.send(payload);
+    }
+    return message.reply(payload);
+  };
+  const sent = Promise.resolve().then(send).catch(() => null);
 
   if (MVC?.inChannel) {
     setTimeout(() => {
@@ -44,6 +64,7 @@ function sendReply(message, MVC, payload, endSession) {
 
 async function manageVC(client, message) {
   const MVC = client.manageVC.get(message.author.id);
+  if (!MVC) return;
   const db = await client.database.getGuild(MVC.guildId);
   const channel = await getRoom(client, MVC.channelId);
   let content = message.content
@@ -52,7 +73,7 @@ async function manageVC(client, message) {
   let guild;
   
   if (content.toLowerCase() === `cancel`) {
-    clearTimeout(client.observedVoiceUsers.get(message.author.id).timeout);
+    clearSessionTimeout(client, message.author.id, MVC);
     client.manageVC.delete(message.author.id);
     return sendReply(message, MVC, { embeds: [new EmbedBuilder().setColor(db.theme).setDescription("Cancelled the message collector. React to the voice channel menu to start a new one.")] })
   }
@@ -252,7 +273,7 @@ async function manageVC(client, message) {
   }
   
   if (result) {
-    if (client.observedVoiceUsers.get(message.author.id)) clearTimeout(client.observedVoiceUsers.get(message.author.id).timeout);
+    clearSessionTimeout(client, message.author.id, MVC);
     client.manageVC.delete(message.author.id);
     sendReply(message, MVC, { embeds: [result] }, true);
   }

@@ -1,20 +1,14 @@
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from '../api/trackSettings.js';
-const {trackGuildUpdates} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/dashboardHelp.js';
+const getRoom = require('../functions/getRoom.js').default;
 
-const {dashboardHelpText} = { ...(__req2.default ?? {}), ...__req2 };
-import { UPVOTE, DOWNVOTE, URL_REGEX, IMAGE_EXTS, VIDEO_EXTS } from '../functions/mediaShared.js';
-import { refreshMediaSticky, removeMediaSticky } from '../functions/mediaSticky.js';
-import stickyMessages from '../functions/stickyMessages.js';
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const {trackGuildUpdates} = require('../api/trackSettings.js');
+
+const {dashboardHelpText} = require('../functions/dashboardHelp.js');
+const { UPVOTE, DOWNVOTE, URL_REGEX, IMAGE_EXTS, VIDEO_EXTS } = require('../functions/mediaShared.js');
+const { refreshMediaSticky, removeMediaSticky } = require('../functions/mediaSticky.js');
+const stickyMessages = require('../functions/stickyMessages.js').default;
 const { MAX_STICKIES } = stickyMessages;
 
 

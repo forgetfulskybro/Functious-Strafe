@@ -1,14 +1,16 @@
-import collectorHandler from '../reactionHandlers/collector.js';
-import editCollectorHandler from '../reactionHandlers/editCollector.js';
-import roleReaction from '../reactionHandlers/roleReaction.js';
-import pollHandler from '../reactionHandlers/poll.js';
-import eventHandler from '../reactionHandlers/event.js';
-import formHandler from '../reactionHandlers/form.js';
-import giveawayHandler from '../reactionHandlers/giveaway.js';
-import mediaRating from '../reactionHandlers/mediaRating.js';
-import scheduleCollectorHandler from '../reactionHandlers/scheduleCollector.js';
-import customCollectorHandler from '../reactionHandlers/customCollector.js';
-import Giveaways from '../models/giveaways.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const collectorHandler = require('../reactionHandlers/collector.js').default;
+const editCollectorHandler = require('../reactionHandlers/editCollector.js').default;
+const roleReaction = require('../reactionHandlers/roleReaction.js').default;
+const pollHandler = require('../reactionHandlers/poll.js').default;
+const eventHandler = require('../reactionHandlers/event.js').default;
+const formHandler = require('../reactionHandlers/form.js').default;
+const giveawayHandler = require('../reactionHandlers/giveaway.js').default;
+const mediaRating = require('../reactionHandlers/mediaRating.js').default;
+const scheduleCollectorHandler = require('../reactionHandlers/scheduleCollector.js').default;
+const customCollectorHandler = require('../reactionHandlers/customCollector.js').default;
+const Giveaways = require('../models/giveaways.js').default;
 
 export default async (client, reaction, user) => {
   if (!reaction || !user) return;

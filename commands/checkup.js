@@ -1,15 +1,7 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
-
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from '../functions/launchpad.js';
-
-import { applyVars } from '../functions/text.js';
-const {runChecks} = { ...(__req1.default ?? {}), ...__req1 };
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const { applyVars } = require('../functions/text.js');
+const {runChecks} = require('../functions/launchpad.js').default;
 
 const running = new Set();
 const CHECK_IDS = ["access", "roles", "reactionRoles", "channels", "forms", "active"];

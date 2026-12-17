@@ -1,10 +1,3 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
-
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const NEGATIVE_TTL_MS = 15 * 60 * 1000;
 const FETCH_DELAY_MS = 250;

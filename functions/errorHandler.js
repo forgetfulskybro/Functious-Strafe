@@ -1,4 +1,6 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
 const ERROR_FOOTER = 'Please report this issue to the bot owner.';
 

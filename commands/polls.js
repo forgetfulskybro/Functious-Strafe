@@ -1,12 +1,15 @@
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import Polls, { collectTooMuch } from '../functions/poll.js';
-import dhms from '../functions/dhms.js';
-import PollDB from '../models/polls.js';
-import { handleNew, handleDelete, endPollEarly } from '../functions/checkPolls.js';
-import Paginator from '../functions/pagination.js';
-import { baseEmbed, replyEmbed, replyError } from '../functions/embeds.js';
-import { prefixFor } from '../functions/prefix.js';
-import { resolveRoom } from '../functions/reply.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Polls = require('../functions/poll.js').default;
+const { collectTooMuch } = require('../functions/poll.js');
+const dhms = require('../functions/dhms.js').default;
+const PollDB = require('../models/polls.js').default;
+const { handleNew, handleDelete, endPollEarly } = require('../functions/checkPolls.js');
+const Paginator = require('../functions/pagination.js').default;
+const { baseEmbed, replyEmbed, replyError } = require('../functions/embeds.js');
+const { prefixFor } = require('../functions/prefix.js');
+const { resolveRoom } = require('../functions/reply.js');
 
 async function canManagePolls(client, message, db) {
   if (!message.inSpace?.()) {

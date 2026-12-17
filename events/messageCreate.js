@@ -1,21 +1,24 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import Collector from '../functions/messageCollector.js';
-import EditCollector from '../functions/messageEdit.js';
-import errorHandler from '../functions/errorHandler.js';
-import { checkTagMessage } from '../functions/tagIndex.js';
-import { checkMessage } from '../functions/checkReactionReminders.js';
-import checkMediaChannel from '../functions/checkMediaChannel.js';
-import ScheduleCollector from '../functions/scheduleCollector.js';
-import StickyCollector from '../functions/stickyCollector.js';
-import manageVC from '../functions/manageVC.js';
-import customRoles from '../functions/customRoleSetup.js';
-import stickyMessages from '../functions/stickyMessages.js';
-import parseTime from '../functions/parseTime.js';
-import { baseEmbed, replyEmbed } from '../functions/embeds.js';
-import { prefixFor } from '../functions/prefix.js';
-import color from '../functions/colorCodes.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-import { applyVars } from '../functions/text.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const Collector = require('../functions/messageCollector.js').default;
+const EditCollector = require('../functions/messageEdit.js').default;
+const errorHandler = require('../functions/errorHandler.js').default;
+const { checkTagMessage } = require('../functions/tagIndex.js');
+const { checkMessage } = require('../functions/checkReactionReminders.js');
+const checkMediaChannel = require('../functions/checkMediaChannel.js').default;
+const ScheduleCollector = require('../functions/scheduleCollector.js').default;
+const StickyCollector = require('../functions/stickyCollector.js').default;
+const manageVC = require('../functions/manageVC.js').default;
+const customRoles = require('../functions/customRoleSetup.js').default;
+const stickyMessages = require('../functions/stickyMessages.js').default;
+const parseTime = require('../functions/parseTime.js').default;
+const { baseEmbed, replyEmbed } = require('../functions/embeds.js');
+const { prefixFor } = require('../functions/prefix.js');
+const color = require('../functions/colorCodes.js').default;
+
+const { applyVars } = require('../functions/text.js');
+const { handleFormDM } = require('../functions/formHelpers.js').default;
 const MESSAGES = {
   "Events.messageCreate.commandChannels": "This command can only be used in: {channels}",
   "Events.messageCreate.commandDisabled": "This command is disabled in this space.",
@@ -110,6 +113,17 @@ export default async (client, message) => {
   }
 
   if (!message.content) return;
+
+  if (!message.spaceId) {
+    const manageSession = client.manageVC.get(userId);
+    if (manageSession && !manageSession.inChannel) {
+      return manageVC(client, message).catch(() => {});
+    }
+
+    const handledFormDM = await handleFormDM(client, message).catch(() => false);
+    if (handledFormDM) return;
+    return;
+  }
 
   if (db) {
 

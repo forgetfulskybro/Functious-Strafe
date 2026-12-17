@@ -1,21 +1,14 @@
-import { removeReactionEmoji } from './reactionActions.js';
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
+const { removeReactionEmoji } = require('./reactionActions.js');
+const getRoom = require('./getRoom.js').default;
+
 const cron = require("../functions/cron.js");
-import * as __req1 from '../models/events.js';
-const Events = __req1.default ?? __req1;
-import * as __req2 from '../models/eventRsvps.js';
-const EventRsvps = __req2.default ?? __req2;
-import * as __req0 from './eventHelpers.js';
+const Events = require('../models/events.js').default;
+const EventRsvps = require('../models/eventRsvps.js').default;
 
-import { applyVars } from './text.js';
-const {buildEventEmbed, getEventCounts, addEventReactions, getConfiguredReactions, isEventPosted, removeEventAttendeeRoles,} = { ...(__req0.default ?? {}), ...__req0 };
+const { applyVars } = require('./text.js');
+const {buildEventEmbed, getEventCounts, addEventReactions, getConfiguredReactions, isEventPosted, removeEventAttendeeRoles} = require('./eventHelpers.js').default;
 
 let job = null;
 let clientRef = null;

@@ -1,22 +1,14 @@
-import getRoom from './getRoom.js';
-import { clearReactions } from './reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req3 from '../models/forms.js';
-const Forms = __req3.default ?? __req3;
-import * as __req4 from '../models/formSubmissions.js';
-const FormSubmissions = __req4.default ?? __req4;
-import * as __req1 from './syncReactions.js';
-const {reactionKey} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from './eventHelpers.js';
+const getRoom = require('./getRoom.js').default;
+const { clearReactions } = require('./reactionActions.js');
 
-import { applyVars } from './text.js';
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Forms = require('../models/forms.js').default;
+const FormSubmissions = require('../models/formSubmissions.js').default;
+const {reactionKey} = require('./syncReactions.js');
+
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.forms.acceptedDM": "Your submission for **{form}** was accepted.",
   "Commands.forms.acceptedStatus": "Accepted",
@@ -313,7 +305,7 @@ const MESSAGES = {
 function __text(key, vars = {}) {
   return applyVars(MESSAGES[key] ?? key, vars);
 }
-const {getMemberHasAnyRole} = { ...(__req2.default ?? {}), ...__req2 };
+const {getMemberHasAnyRole} = require('./eventHelpers.js').default;
 
 const CHOICE_EMOJIS = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"];
 const REVIEW_QUESTIONS_PER_PAGE = 10;

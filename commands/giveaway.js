@@ -1,25 +1,16 @@
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req0 from '../api/trackSettings.js';
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __giveaways from '../models/giveaways.js';
-const Giveaways = __giveaways.default ?? __giveaways;
-import * as __dhms from '../functions/dhms.js';
-const dhms = __dhms.default ?? __dhms;
-import * as __checkGiveaways from '../functions/checkGiveaways.js';
-const { handleNew, handleDelete } = __checkGiveaways.default ?? __checkGiveaways;
+const getRoom = require('../functions/getRoom.js').default;
+
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Giveaways = require('../models/giveaways.js').default;
+const dhms = require('../functions/dhms.js').default;
+const {handleNew, handleDelete} = require('../functions/checkGiveaways.js').default;
 const regex = new RegExp(/^channel:\s*(?:<#(\d+)>|#?([\w-]+)|(\d+))$/i);
-const { trackResource } = __req0;
-import * as __req1 from '../functions/dashboardHelp.js';
+const {trackResource} = require('../api/trackSettings.js');
 
-import { applyVars } from '../functions/text.js';
-const {dashboardHelpText} = { ...(__req1.default ?? {}), ...__req1 };
+const { applyVars } = require('../functions/text.js');
+const {dashboardHelpText} = require('../functions/dashboardHelp.js');
 const MAX_BONUS_ROLES = 20;
 
 function roleList(guild) {

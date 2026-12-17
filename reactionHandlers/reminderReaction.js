@@ -1,19 +1,11 @@
-import crypto from 'node:crypto';
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import { handleNewReminder } from '../functions/checkReminders.js';
-import {
-  findUserWatcher,
-  WATCH_EMOJI,
-  beginSelfSend,
-  endSelfSend,
-} from '../functions/checkReactionReminders.js';
-import {
-  buildFingerprint,
-  attachNames,
-  buildSample,
-  createProfile,
-} from '../functions/messageSimilarity.js';
-import fetchTime from '../functions/fetchTime.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const crypto = require('node:crypto');
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const { handleNewReminder } = require('../functions/checkReminders.js');
+const { findUserWatcher, WATCH_EMOJI, beginSelfSend, endSelfSend } = require('../functions/checkReactionReminders.js');
+const { buildFingerprint, attachNames, buildSample, createProfile } = require('../functions/messageSimilarity.js');
+const fetchTime = require('../functions/fetchTime.js').default;
 
 const MAX_REMINDERS = 25;
 const MAX_MESSAGE_LENGTH = 400;

@@ -1,12 +1,14 @@
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import { extractRolesAndReplace } from '../functions/messageEdit.js';
-import Paginator from '../functions/pagination.js';
-import syncReactions from '../functions/syncReactions.js';
-import { panelsForSpace, getPanel, removePanel, updatePanel } from '../functions/panels.js';
-import { baseEmbed, replyError, successEmbed, replyEmbed } from '../functions/embeds.js';
-import { resolveRoom, sendTo } from '../functions/reply.js';
-import { prefixFor } from '../functions/prefix.js';
-import { recreateReactionRoles } from '../functions/recreateReactionRoles.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const { extractRolesAndReplace } = require('../functions/messageEdit.js');
+const Paginator = require('../functions/pagination.js').default;
+const syncReactions = require('../functions/syncReactions.js').default;
+const { panelsForSpace, getPanel, removePanel, updatePanel } = require('../functions/panels.js');
+const { baseEmbed, replyError, successEmbed, replyEmbed } = require('../functions/embeds.js');
+const { resolveRoom, sendTo } = require('../functions/reply.js');
+const { prefixFor } = require('../functions/prefix.js');
+const { recreateReactionRoles } = require('../functions/recreateReactionRoles.js');
 
 const ROOM_MENTION = /<#(\d+)>/;
 const SETUP_TIMEOUT = 600_000;

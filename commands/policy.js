@@ -1,20 +1,13 @@
-import { clearReactions, removeReactionEmoji, removeReaction } from '../functions/reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from '../api/trackSettings.js';
-const {trackGuildUpdates} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/commandPolicies.js';
-const {MAX_COOLDOWN_MS, effectiveCooldownMs, formatCooldown, getConfigurableCommands, getPolicy, globalCooldownMs, hasPolicy, removePolicy, updatePolicy,} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from '../functions/dashboardHelp.js';
+const { clearReactions, removeReactionEmoji, removeReaction } = require('../functions/reactionActions.js');
 
-import { applyVars } from '../functions/text.js';
-const {dashboardHelpText} = { ...(__req3.default ?? {}), ...__req3 };
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const {trackGuildUpdates} = require('../api/trackSettings.js');
+const {MAX_COOLDOWN_MS, effectiveCooldownMs, formatCooldown, getConfigurableCommands, getPolicy, globalCooldownMs, hasPolicy, removePolicy, updatePolicy} = require('../functions/commandPolicies.js').default;
+
+const { applyVars } = require('../functions/text.js');
+const {dashboardHelpText} = require('../functions/dashboardHelp.js');
 
 const MENU_TIMEOUT = 5 * 60 * 1000;
 const INPUT_TIMEOUT = 60 * 1000;

@@ -1,22 +1,15 @@
-import getRoom from '../functions/getRoom.js';
-import { clearReactions } from '../functions/reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import Paginator from '../functions/pagination.js';
-import * as __req4 from '../functions/checkScheduledMessages.js';
-const checkScheduled = __req4.default ?? __req4;
-import * as __req1 from '../api/trackSettings.js';
-const {trackGuildUpdates} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/dashboardHelp.js';
+const getRoom = require('../functions/getRoom.js').default;
+const { clearReactions } = require('../functions/reactionActions.js');
 
-import { applyVars } from '../functions/text.js';
-const {dashboardHelpField} = { ...(__req2.default ?? {}), ...__req2 };
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Paginator = require('../functions/pagination.js').default;
+const checkScheduled = require('../functions/checkScheduledMessages.js').default;
+const {trackGuildUpdates} = require('../api/trackSettings.js');
+
+const { applyVars } = require('../functions/text.js');
+const {dashboardHelpField} = require('../functions/dashboardHelp.js');
 
 const CHANNEL_MENTION_REGEX = /^<#(?<id>\d+)>/;
 const SETUP_TIMEOUT = 600000;

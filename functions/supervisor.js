@@ -1,6 +1,8 @@
-import { spawn } from 'node:child_process';
-import { Status } from '@strafechat/strafe.js';
-import color from './colorCodes.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { spawn } = require('node:child_process');
+const { Status } = require('@strafechat/strafe.js');
+const color = require('./colorCodes.js').default;
 
 const WATCHDOG_MS = 30_000;
 const STUCK_MS = 10 * 60 * 1000;

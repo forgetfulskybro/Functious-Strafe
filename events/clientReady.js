@@ -1,18 +1,20 @@
-import checkRoles from '../functions/checkRoles.js';
-import { startPolls } from '../functions/checkPolls.js';
-import { startReminders } from '../functions/checkReminders.js';
-import { loadIndex as loadReminderIndex } from '../functions/checkReactionReminders.js';
-import { loadIndex as loadTagIndex } from '../functions/tagIndex.js';
-import giveaways from '../functions/checkGiveaways.js';
-import scheduledMessages from '../functions/checkScheduledMessages.js';
-import timedRoles from '../functions/checkTimedRoles.js';
-import birthdays from '../functions/checkBirthdays.js';
-import spaceBirthdays from '../functions/checkSpaceBirthdays.js';
-import events from '../functions/checkEvents.js';
-import checkVoiceStates from '../functions/checkVoiceStates.js';
-import checkManage from '../functions/checkManage.js';
-import color from '../functions/colorCodes.js';
-import createApiServer from '../api/index.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const checkRoles = require('../functions/checkRoles.js').default;
+const { startPolls } = require('../functions/checkPolls.js');
+const { startReminders } = require('../functions/checkReminders.js');
+const { loadIndex: loadReminderIndex } = require('../functions/checkReactionReminders.js');
+const { loadIndex: loadTagIndex } = require('../functions/tagIndex.js');
+const giveaways = require('../functions/checkGiveaways.js').default;
+const scheduledMessages = require('../functions/checkScheduledMessages.js').default;
+const timedRoles = require('../functions/checkTimedRoles.js').default;
+const birthdays = require('../functions/checkBirthdays.js').default;
+const spaceBirthdays = require('../functions/checkSpaceBirthdays.js').default;
+const events = require('../functions/checkEvents.js').default;
+const checkVoiceStates = require('../functions/checkVoiceStates.js').default;
+const checkManage = require('../functions/checkManage.js').default;
+const color = require('../functions/colorCodes.js').default;
+const createApiServer = require('../api/index.js').default;
 
 export default async (client) => {
   console.log(color('%', `%2[Bot_Ready]%7 :: ${client.user.username} is ready`));
@@ -40,5 +42,7 @@ export default async (client) => {
   try { events.startEventCron(client); } catch {}
   try { await checkManage(client); } catch {}
 
-  setTimeout(() => void checkVoiceStates(client).catch(() => {}), 4500).unref?.();
+  const runVoiceCheck = () => void checkVoiceStates(client).catch(() => {});
+  setTimeout(runVoiceCheck, 4500).unref?.();
+  setInterval(runVoiceCheck, 15000).unref?.();
 };

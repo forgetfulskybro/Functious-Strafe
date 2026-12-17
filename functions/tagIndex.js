@@ -1,14 +1,9 @@
-import GuildModel from '../models/guilds.js';
-import color from './colorCodes.js';
-import { executeTag } from './tagExecution.js';
-import {
-  normalizeTriggerContent,
-  allowsBotTrigger,
-  normalizeTriggerRegex,
-  normalizeTriggerRegexFlags,
-  compileTriggerRegex,
-  testTriggerRegex,
-} from './tagOptions.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const GuildModel = require('../models/guilds.js').default;
+const color = require('./colorCodes.js').default;
+const { executeTag } = require('./tagExecution.js');
+const { normalizeTriggerContent, allowsBotTrigger, normalizeTriggerRegex, normalizeTriggerRegexFlags, compileTriggerRegex, testTriggerRegex } = require('./tagOptions.js');
 
 const guildIndex = new Map();
 const triggerRateLimits = new Map();

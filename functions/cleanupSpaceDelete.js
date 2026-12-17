@@ -1,16 +1,8 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req0 from '../functions/checkReactionReminders.js';
-const {removeGuild} = { ...(__req0.default ?? {}), ...__req0 };
-import * as __req1 from '../models/forms.js';
-const Forms = __req1.default ?? __req1;
-import * as __req2 from '../models/formSubmissions.js';
-const FormSubmissions = __req2.default ?? __req2;
+const {removeGuild} = require('../functions/checkReactionReminders.js');
+const Forms = require('../models/forms.js').default;
+const FormSubmissions = require('../models/formSubmissions.js').default;
 
 export default async (client, guild) => {
   if (!guild?.id) return;

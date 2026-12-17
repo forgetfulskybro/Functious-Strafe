@@ -1,11 +1,13 @@
-import { Router } from 'express';
-import { randomUUID } from 'node:crypto';
-import { makeRequireApiKey } from '../middleware.js';
-import birthdayHelpers from '../../functions/birthdayHelpers.js';
-import userProfiles from '../../functions/userProfiles.js';
-import { handleNewReminder, handleDeletedReminder } from '../../functions/checkReminders.js';
-import { removeWatchers, updateWatcher } from '../../functions/checkReactionReminders.js';
-import userData from '../../functions/userData.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { randomUUID } = require('node:crypto');
+const { makeRequireApiKey } = require('../middleware.js');
+const birthdayHelpers = require('../../functions/birthdayHelpers.js').default;
+const userProfiles = require('../../functions/userProfiles.js').default;
+const { handleNewReminder, handleDeletedReminder } = require('../../functions/checkReminders.js');
+const { removeWatchers, updateWatcher } = require('../../functions/checkReactionReminders.js');
+const userData = require('../../functions/userData.js').default;
 
 const { validDay } = birthdayHelpers;
 const { getUserProfile, getUserProfiles } = userProfiles;

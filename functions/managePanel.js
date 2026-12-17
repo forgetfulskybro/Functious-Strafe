@@ -1,13 +1,8 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
-import { applyVars } from './text.js';
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.tempchannels.alreadySetup": "This space already has temporary channels set up. If you want to continue, you need to reset the existing setup first by adding `{option}` to your command.",
   "Commands.tempchannels.category": "Category",
@@ -91,16 +86,34 @@ function __text(key, vars = {}) {
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const MANAGE_REACTIONS = [
-  '✏️',
-  '👥',
-  '🌍',
-  '🔒',
-  '✅',
-  '⛔',
-  '👑',
-  '❌',
-];
+const MANAGE_EMOJIS = {
+  rename: { id: '2133349309939654656', name: 'pencil', legacy: '✏️' },
+  limit: { id: '2133349310006763520', name: 'people', legacy: '👥' },
+  region: { id: '2133349309738328064', name: 'globe', legacy: '🌍' },
+  private: { id: '2133349309805436928', name: 'lock', legacy: '🔒' },
+  unblock: { id: '2133349310145175552', name: 'unblock', legacy: '✅' },
+  block: { id: '2133349309872545792', name: 'minus', legacy: '⛔' },
+  transfer: { id: '2133349310073872384', name: 'transfer', legacy: '👑' },
+  close: { id: '2133349309650247680', name: 'close', legacy: '❌' },
+};
+
+const MANAGE_REACTIONS = Object.values(MANAGE_EMOJIS).map(
+  ({ id }) => `custom:${id}`,
+);
+
+function manageReactionAction(reaction) {
+  const emoji = reaction?.emoji ?? null;
+  const identifier = typeof reaction?.identifier === 'string' ? reaction.identifier : '';
+  const idMatch = /^custom:(\d+)$/.exec(identifier);
+  const customId = emoji?.id != null ? String(emoji.id) : (idMatch?.[1] ?? null);
+  const name = emoji?.name ?? '';
+
+  for (const [action, entry] of Object.entries(MANAGE_EMOJIS)) {
+    if (customId && entry.id === customId) return action;
+    if (entry.legacy === name) return action;
+  }
+  return null;
+}
 
 async function sendManagePanel(client, channel, db, inVc = channel?.type === 4) {
   const embed = new EmbedBuilder()
@@ -119,5 +132,5 @@ async function sendManagePanel(client, channel, db, inVc = channel?.type === 4) 
   return message;
 }
 
-export { sendManagePanel, MANAGE_REACTIONS };
-export default { sendManagePanel, MANAGE_REACTIONS };
+export { sendManagePanel, MANAGE_REACTIONS, MANAGE_EMOJIS, manageReactionAction };
+export default { sendManagePanel, MANAGE_REACTIONS, MANAGE_EMOJIS, manageReactionAction };

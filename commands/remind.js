@@ -1,13 +1,15 @@
-import crypto from 'crypto';
-import fetchTime from '../functions/fetchTime.js';
-import { handleNewReminder, handleDeletedReminder } from '../functions/checkReminders.js';
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import { parseTimeForUser, parseWatchTime } from '../functions/reminderTime.js';
-import { addWatcher, removeWatchers, MAX_WATCHERS, WATCH_EMOJI, beginSelfSend, endSelfSend } from '../functions/checkReactionReminders.js';
-import { buildFingerprint, buildSample, detectSourceType, attachNames, isMatchable } from '../functions/messageSimilarity.js';
-import { isSourceToken, resolveSource } from '../functions/messageSource.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-import { applyVars } from '../functions/text.js';
+const crypto = require('crypto');
+const fetchTime = require('../functions/fetchTime.js').default;
+const { handleNewReminder, handleDeletedReminder } = require('../functions/checkReminders.js');
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const { parseTimeForUser, parseWatchTime } = require('../functions/reminderTime.js');
+const { addWatcher, removeWatchers, MAX_WATCHERS, WATCH_EMOJI, beginSelfSend, endSelfSend } = require('../functions/checkReactionReminders.js');
+const { buildFingerprint, buildSample, detectSourceType, attachNames, isMatchable } = require('../functions/messageSimilarity.js');
+const { isSourceToken, resolveSource } = require('../functions/messageSource.js');
+
+const { applyVars } = require('../functions/text.js');
 
 const EMBED_COLORS = {
   ERROR: "#FF0000",

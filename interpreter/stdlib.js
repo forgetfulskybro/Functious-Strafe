@@ -1,5 +1,7 @@
-import { RuntimeError } from './errors.js';
-import { embed } from './embed.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { RuntimeError } = require('./errors.js');
+const { embed } = require('./embed.js');
 
 function isEmbed(v) {
   return v != null && v._isFluxerEmbed === true;

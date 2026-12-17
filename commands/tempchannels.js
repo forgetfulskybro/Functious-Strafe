@@ -1,20 +1,13 @@
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from '../api/trackSettings.js';
-const {trackGuildUpdates} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/managePanel.js';
-const {sendManagePanel} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from '../functions/dashboardHelp.js';
+const getRoom = require('../functions/getRoom.js').default;
 
-import { applyVars } from '../functions/text.js';
-const {dashboardHelpField} = { ...(__req3.default ?? {}), ...__req3 };
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const {trackGuildUpdates} = require('../api/trackSettings.js');
+const {sendManagePanel} = require('../functions/managePanel.js');
+
+const { applyVars } = require('../functions/text.js');
+const {dashboardHelpField} = require('../functions/dashboardHelp.js');
 const emoji = require('../functions/emoji.js');
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -238,6 +231,8 @@ export default {
           name: "Manage Voice Chat",
           parent: category ? category.id : db.config?.customParent ? db.config?.customParent : db.parentChannel,
         });
+
+        await msg.space.rooms.setPosition(channel, 0).catch(() => {});
         
         const everyoneRole = msg.space.roles.everyone ?? msg.space.roles.cache.find((r) => r.name === "@everyone");
         if (everyoneRole) {
@@ -603,7 +598,7 @@ Shows the current temporary channels settings.\n\`${db.prefix}tc view\`\n\n**Opt
                 const errorEmbed = createEmbed(EMBED_COLORS.ERROR, null, "Failed to set up temporary channels. This usually means the bot is missing permissions such as [Manage Channels] & [Move Members]");
                 return await loadingMsg.edit({ embeds: [errorEmbed] });
               }
-              ({ category, voiceChannel, manageChannel, manageMessage } = vc);
+              const { category, voiceChannel, manageChannel, manageMessage } = vc;
 
               const configUpdates = {
                 config: {

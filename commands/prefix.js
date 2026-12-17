@@ -1,6 +1,8 @@
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import { baseEmbed, replyEmbed, replyError } from '../functions/embeds.js';
-import { prefixFor } from '../functions/prefix.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const { baseEmbed, replyEmbed, replyError } = require('../functions/embeds.js');
+const { prefixFor } = require('../functions/prefix.js');
 
 async function requireManageSpace(client, message) {
   if (!message.inSpace?.()) {

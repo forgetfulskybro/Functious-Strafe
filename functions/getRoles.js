@@ -1,5 +1,7 @@
-import { replySetupError } from './embeds.js';
-import { resolveRoom } from './reply.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { replySetupError } = require('./embeds.js');
+const { resolveRoom } = require('./reply.js');
 
 const ROLE_MENTION = /^<@&(\d+)>$/;
 const SNOWFLAKE = /^\d+$/;

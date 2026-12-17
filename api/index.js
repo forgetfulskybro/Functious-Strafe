@@ -1,18 +1,20 @@
-import express from 'express';
-import cors from 'cors';
-import http from 'node:http';
-import { WebSocketServer } from 'ws';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-import reactionRolesRouter from './routes/reactionRoles.js';
-import tempChannelsRouter from './routes/tempchannels.js';
-import giveawaysRouter from './routes/giveaways.js';
-import guildsRouter from './routes/guilds.js';
-import eventsRouter from './routes/events.js';
-import formsRouter from './routes/forms.js';
-import oauthRouter from './routes/oauth.js';
-import pollsRouter from './routes/polls.js';
-import usersRouter from './routes/users.js';
-import channelsRouter from './routes/channels.js';
+const express = require('express');
+const cors = require('cors');
+const http = require('node:http');
+const { WebSocketServer } = require('ws');
+
+const reactionRolesRouter = require('./routes/reactionRoles.js').default;
+const tempChannelsRouter = require('./routes/tempchannels.js').default;
+const giveawaysRouter = require('./routes/giveaways.js').default;
+const guildsRouter = require('./routes/guilds.js').default;
+const eventsRouter = require('./routes/events.js').default;
+const formsRouter = require('./routes/forms.js').default;
+const oauthRouter = require('./routes/oauth.js').default;
+const pollsRouter = require('./routes/polls.js').default;
+const usersRouter = require('./routes/users.js').default;
+const channelsRouter = require('./routes/channels.js').default;
 
 function getBotStatus(client, apiPrefix = '') {
   return {
@@ -20,7 +22,6 @@ function getBotStatus(client, apiPrefix = '') {
     online: client.isReady ? client.isReady() : false,
     uptime: process.uptime(),
     spaces: client.spaces?.cache?.size ?? 0,
-    // Tells the Strafe bot apart from the Fluxer bot on the same host.
     bot: 'strafe',
     prefix: apiPrefix || '/',
     timestamp: Date.now(),
@@ -29,7 +30,6 @@ function getBotStatus(client, apiPrefix = '') {
 
 export default function createApiServer(client) {
   const app = express();
-  // Dokploy may set PORT instead of API_PORT. Accept both.
   const port =
     Number(process.env.API_PORT) || Number(process.env.PORT) || 4001;
   const apiKey = process.env.API_KEY;

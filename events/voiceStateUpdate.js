@@ -1,6 +1,8 @@
-import { RoomType } from '@strafechat/strafe.js';
-import errorHandler from '../functions/errorHandler.js';
-import managePanel from '../functions/managePanel.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { RoomType } = require('@strafechat/strafe.js');
+const errorHandler = require('../functions/errorHandler.js').default;
+const managePanel = require('../functions/managePanel.js').default;
 
 function memberName(member) {
   return (
@@ -29,18 +31,17 @@ function entryRoomId(entry) {
   return typeof entry === 'string' ? entry : entry?.channelId ?? entry?.id ?? null;
 }
 
-function roomOccupied(client, space, roomId, userId) {
-  for (const voiceState of space?.voiceStates?.cache?.values?.() ?? []) {
-    if (voiceState?.id !== userId && voiceState?.roomId === roomId) return true;
-  }
-
-  for (const map of [client.observedVoiceUsers, client.observedVoiceBots]) {
-    for (const [id, entry] of map ?? []) {
-      if (id !== userId && entry?.roomId === roomId) return true;
+async function roomOccupied(space, roomId) {
+  try {
+    const states = await space.voiceStates.fetch(roomId);
+    for (const _state of states?.values?.() ?? []) return true;
+    return false;
+  } catch {
+    for (const voiceState of space?.voiceStates?.cache?.values?.() ?? []) {
+      if (voiceState?.roomId === roomId) return true;
     }
+    return null;
   }
-
-  return false;
 }
 
 export default async (client, oldState, newState) => {
@@ -59,7 +60,7 @@ export default async (client, oldState, newState) => {
   const db = await client.database.getGuild(spaceId).catch(() => null);
   if (!db) return;
 
-  const tempChannels = Array.isArray(db.tempChannels) ? db.tempChannels : [];
+  let tempChannels = Array.isArray(db.tempChannels) ? db.tempChannels : [];
   const parentId = db.config?.customParent || db.parentChannel;
   const childId = db.childChannel;
   const newRoomId = roomIdOf(newState);
@@ -73,25 +74,37 @@ export default async (client, oldState, newState) => {
   const isBot = Boolean(member?.user?.bot);
   const target = isBot ? client.observedVoiceBots : client.observedVoiceUsers;
 
-  if (oldRoomId && oldRoomId !== newRoomId) {
-    const wasTemp = tempChannels.some((entry) => entryRoomId(entry) === oldRoomId);
+  const trackedRoomId =
+    client.observedVoiceUsers.get(userId)?.roomId ??
+    client.observedVoiceBots.get(userId)?.roomId ??
+    null;
 
-    if (wasTemp && !roomOccupied(client, resolvedSpace, oldRoomId, userId)) {
-      await resolvedSpace.rooms.delete(oldRoomId).catch(() => {});
-      await client.database
-        .updateGuild(spaceId, {
-          tempChannels: tempChannels.filter(
-            (entry) => entryRoomId(entry) !== oldRoomId,
-          ),
-        })
-        .catch(() => {});
-    }
+  const leftRooms = new Set();
+  if (oldRoomId && oldRoomId !== newRoomId) leftRooms.add(oldRoomId);
+  if (trackedRoomId && trackedRoomId !== newRoomId) leftRooms.add(trackedRoomId);
+
+  for (const roomId of leftRooms) {
+    const wasTemp = tempChannels.some((entry) => entryRoomId(entry) === roomId);
+    if (!wasTemp) continue;
+
+    const occupied = await roomOccupied(resolvedSpace, roomId);
+    if (occupied !== false) continue;
+
+    await resolvedSpace.rooms.delete(roomId).catch(() => {});
+    tempChannels = tempChannels.filter((entry) => entryRoomId(entry) !== roomId);
+    await client.database
+      .updateGuild(spaceId, { tempChannels })
+      .catch(() => {});
   }
 
   client.observedVoiceUsers.delete(userId);
   client.observedVoiceBots.delete(userId);
 
-  if (newRoomId && tempChannels.some((entry) => entryRoomId(entry) === newRoomId)) {
+  if (
+    newRoomId &&
+    (newRoomId === trackedRoomId ||
+      tempChannels.some((entry) => entryRoomId(entry) === newRoomId))
+  ) {
     target.set(userId, { userId, roomId: newRoomId, spaceId });
     return;
   }
@@ -122,16 +135,16 @@ export default async (client, oldState, newState) => {
 
     target.set(userId, { userId, roomId: voiceRoom.id, spaceId });
 
-    await resolvedSpace.members
-      .edit(userId, { room: voiceRoom.id })
-      .catch(() => {});
-
     await client.database.updateGuild(spaceId, {
       tempChannels: [
         ...tempChannels,
         { ownerId: userId, channelId: voiceRoom.id, parentChannel: parentId },
       ],
     });
+
+    await resolvedSpace.members
+      .edit(userId, { room: voiceRoom.id })
+      .catch(() => {});
 
     if (db.config?.managevc) {
       await managePanel.sendManagePanel(client, voiceRoom, db, true).catch(() => {});

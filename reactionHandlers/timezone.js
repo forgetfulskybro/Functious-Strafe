@@ -1,4 +1,6 @@
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
 export default async (client, message, userId) => {
   const db = await client.database.getGuild(message.spaceId);

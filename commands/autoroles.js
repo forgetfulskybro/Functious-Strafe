@@ -1,7 +1,9 @@
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import getRoles from '../functions/getRoles.js';
-import { baseEmbed, replyEmbed, replyError } from '../functions/embeds.js';
-import { prefixFor } from '../functions/prefix.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const getRoles = require('../functions/getRoles.js').default;
+const { baseEmbed, replyEmbed, replyError } = require('../functions/embeds.js');
+const { prefixFor } = require('../functions/prefix.js');
 
 function helpEmbed(client, prefix) {
   return baseEmbed(client)

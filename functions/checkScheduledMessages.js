@@ -1,14 +1,8 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
 const cron = require("../functions/cron.js");
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../interpreter/index.js';
-const {runTagSafe} = { ...(__req1.default ?? {}), ...__req1 };
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const {runTagSafe} = require('../interpreter/index.js');
 const TWELVE_HOURS_SECONDS = 12 * 60 * 60;
 
 let refreshCronJob = null;
@@ -235,7 +229,7 @@ async function executeScheduledCommand(client, guild, channel, msgData) {
         const guildData = await client.database.getGuild(guild.id);
         let commandModule;
         try {
-            commandModule = (await import(`../commands/${msgData.commandName}.js`)).default;
+            commandModule = require(`../commands/${msgData.commandName}.js`).default;
         } catch (err) {
             console.error(`Failed to load command module for ${msgData.commandName}:`, err);
             await triggerMessage.edit({ content: `❌ Failed to execute scheduled ${msgData.commandName}: Command not found` });

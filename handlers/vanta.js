@@ -1,6 +1,8 @@
-import { inspect } from 'node:util';
-import { Vanta, RateLimitError, AuthenticationError, VantaError } from '@vanta-dev/node';
-import color from '../functions/colorCodes.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { inspect } = require('node:util');
+const { Vanta, RateLimitError, AuthenticationError, VantaError } = require('@vanta-dev/node');
+const color = require('../functions/colorCodes.js').default;
 const REDACTED = "null";
 
 const hide = (target, key, value) => {
@@ -751,7 +753,6 @@ export default class VantaHandler {
   }
 
   _log(message, level = 6) {
-    // Only print errors (level 4) unless debugging; lifecycle messages stay quiet.
     if (!this.debug && level !== 4) return;
     console.log(color("%", `%${level}[Vanta]%7 :: ${message}`));
   }

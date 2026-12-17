@@ -1,12 +1,14 @@
-import 'dotenv/config';
-import { Client, Collection } from '@strafechat/strafe.js';
-import ReactionCollector from './functions/reactionCollector.js';
-import DatabaseHandler from './handlers/database.js';
-import { installSupervisor, loginWithRetry, relaunch } from './functions/supervisor.js';
-import config from './config.js';
-import color from './functions/colorCodes.js';
-import VantaHandler from './handlers/vanta.js';
-import { startPingReporter } from './functions/pings.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+require('dotenv/config');
+const { Client, Collection } = require('@strafechat/strafe.js');
+const ReactionCollector = require('./functions/reactionCollector.js').default;
+const DatabaseHandler = require('./handlers/database.js').default;
+const { installSupervisor, loginWithRetry, relaunch } = require('./functions/supervisor.js');
+const config = require('./config.js').default;
+const color = require('./functions/colorCodes.js').default;
+const VantaHandler = require('./handlers/vanta.js').default;
+const { startPingReporter } = require('./functions/pings.js');
 
 const client = new Client({
   instance: process.env.STRAFE_INSTANCE || 'app.strafe.chat',
@@ -56,7 +58,7 @@ client.createReactionCollector = (options) => new ReactionCollector(client, opti
 ['aliases', 'commands', 'event', 'functions', 'reactionCollectors'].forEach((x) => (client[x] = new Collection()));
 
 for (const handler of ['command', 'event', 'function']) {
-  const mod = await import(`./handlers/${handler}.js`);
+  const mod = require(`./handlers/${handler}.js`);
   await mod.default(client);
 }
 

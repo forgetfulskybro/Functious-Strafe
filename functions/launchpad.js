@@ -1,20 +1,12 @@
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from '../models/forms.js';
-const Forms = __req1.default ?? __req1;
-import * as __req2 from '../models/events.js';
-const Events = __req2.default ?? __req2;
-import * as __req3 from '../models/giveaways.js';
-const Giveaways = __req3.default ?? __req3;
-import * as __req4 from '../models/polls.js';
-const Polls = __req4.default ?? __req4;
+const getRoom = require('./getRoom.js').default;
+
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Forms = require('../models/forms.js').default;
+const Events = require('../models/events.js').default;
+const Giveaways = require('../models/giveaways.js').default;
+const Polls = require('../models/polls.js').default;
 
 const CHECK_DELAY_MS = 850;
 const activeRuns = new Set();

@@ -1,20 +1,14 @@
-import getRoom from './getRoom.js';
-import { clearReactions } from './reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../interpreter/index.js';
-const {runTagSafe} = { ...(__req1.default ?? {}), ...__req1 };
+const getRoom = require('./getRoom.js').default;
+const { clearReactions } = require('./reactionActions.js');
+
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const {runTagSafe} = require('../interpreter/index.js');
 const chrono = require("chrono-node");
-import * as __req2 from './checkScheduledMessages.js';
 
-import { applyVars } from './text.js';
-const checkScheduled = __req2.default ?? __req2;
+const { applyVars } = require('./text.js');
+const checkScheduled = require('./checkScheduledMessages.js').default;
 
 const GIVEAWAY_FLAGS = {
     dm: "dm:yes",

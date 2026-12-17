@@ -1,4 +1,6 @@
-import { checkTagMessage } from '../functions/tagIndex.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { checkTagMessage } = require('../functions/tagIndex.js');
 
 export default async (client, _oldMessage, newMessage) => {
   if (!newMessage?.spaceId) return;

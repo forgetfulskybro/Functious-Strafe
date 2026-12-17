@@ -1,4 +1,6 @@
-import stickyMessages from './stickyMessages.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const stickyMessages = require('./stickyMessages.js').default;
 
 const {
   MAX_STICKIES,
@@ -7,7 +9,7 @@ const {
   deleteStickyMessage,
   clearStickyTimer,
 } = stickyMessages;
-import { applyVars } from './text.js';
+const { applyVars } = require('./text.js');
 
 const MEDIA_STICKY_SOURCE = "mediachannel";
 const channelLocks = new Map();

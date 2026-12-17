@@ -1,11 +1,11 @@
-import { createRequire } from 'node:module';
-import { baseEmbed, replyEmbed } from '../functions/embeds.js';
-import pings from '../functions/pings.js';
-import Giveaways from '../models/giveaways.js';
-import Polls from '../models/polls.js';
-import Users from '../models/users.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
+const { baseEmbed, replyEmbed } = require('../functions/embeds.js');
+const pings = require('../functions/pings.js').default;
+const Giveaways = require('../models/giveaways.js').default;
+const Polls = require('../models/polls.js').default;
+const Users = require('../models/users.js').default;
+
 const { dependencies } = require('../package.json');
 
 function formatUptime(milliseconds) {

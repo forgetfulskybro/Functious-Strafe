@@ -1,29 +1,15 @@
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
-
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from '../functions/birthdayHelpers.js';
-const {EmbedBuilder} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/birthdayHelpers.js';
-const {getMonthName, ordinal, validDay, nextBirthdayTimestamp, buildBirthdayAnnouncementPayload,} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req6 from '../models/users.js';
-const UserDB = __req6.default ?? __req6;
-import Paginator from '../functions/pagination.js';
-import * as __req8 from '../functions/getRoles.js';
-const getRoles = __req8.default ?? __req8;
-import * as __req3 from '../api/trackSettings.js';
-const {trackGuildUpdates, trackResource} = { ...(__req3.default ?? {}), ...__req3 };
-import * as __req4 from '../functions/spaceBirthday.js';
-const {normalizeSpaceBirthday, nextSpaceBirthdayTimestamp, buildSpaceBirthdayPayload, getGuildCreationDate,} = { ...(__req4.default ?? {}), ...__req4 };
-import * as __req5 from '../functions/dashboardHelp.js';
-
-import { applyVars } from '../functions/text.js';
-const {dashboardHelpText} = { ...(__req5.default ?? {}), ...__req5 };
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+const getRoom = require('../functions/getRoom.js').default;
+const { PermissionFlagsBits } = require('@strafechat/strafe.js');
+const {EmbedBuilder} = require('../functions/birthdayHelpers.js').default;
+const {getMonthName, ordinal, validDay, nextBirthdayTimestamp, buildBirthdayAnnouncementPayload} = require('../functions/birthdayHelpers.js').default;
+const UserDB = require('../models/users.js').default;
+const Paginator = require('../functions/pagination.js').default;
+const getRoles = require('../functions/getRoles.js').default;
+const {trackGuildUpdates, trackResource} = require('../api/trackSettings.js');
+const {normalizeSpaceBirthday, nextSpaceBirthdayTimestamp, buildSpaceBirthdayPayload, getGuildCreationDate} = require('../functions/spaceBirthday.js').default;
+const { applyVars } = require('../functions/text.js');
+const {dashboardHelpText} = require('../functions/dashboardHelp.js');
 
 function userBirthdaySnapshot(userId, userData) {
   const bd = userData?.birthday;
@@ -360,7 +346,8 @@ export default {
         if (!result) return err(applyVars("Couldn't understand that date. Use a date like `June 29 2020` or `6/29`.\nUsage: {cmd}", { cmd: cmdTag(prefix, "server set") }));
         return message.reply({
           ...result.payload,
-          content: "Space birthday preview",        });
+          content: "Space birthday preview",
+        });
       }
 
       if (action === "enable" || action === "disable") {
@@ -1070,7 +1057,8 @@ export default {
             [pingUser ? `<@${targetId}>` : "", result.payload.content ?? ""]
               .filter(Boolean)
               .join("\n") || undefined
-          )?.slice(0, 2000),      });
+          )?.slice(0, 2000),
+      });
 
       client.database.updateUser(targetId, {
         birthday: { ...targetUserData.birthday, lastBirthday: new Date().getFullYear() },

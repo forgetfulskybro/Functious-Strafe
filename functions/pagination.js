@@ -1,4 +1,6 @@
-import { sendTo } from './reply.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { sendTo } = require('./reply.js');
 
 export default class Paginator {
   constructor({ user, client, timeout = 60_000 }) {

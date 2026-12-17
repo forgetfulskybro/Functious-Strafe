@@ -1,24 +1,16 @@
-import getRoom from '../functions/getRoom.js';
-import { clearReactions } from '../functions/reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import Paginator from '../functions/pagination.js';
-import * as __req1 from '../functions/dashboardHelp.js';
-const {dashboardHelpField} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../api/trackSettings.js';
-const {trackGuildUpdates} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from '../functions/stickyMessages.js';
-const {MAX_STICKIES, MIN_STICKY_DELAY, MAX_STICKY_DELAY, STICKY_MENTION_POLICIES, normalizeMentionPolicy, renderStickyPayload, refreshSticky, deleteStickyMessage, clearStickyTimer,} = { ...(__req3.default ?? {}), ...__req3 };
-import * as __req4 from '../functions/stickyCollector.js';
+const getRoom = require('../functions/getRoom.js').default;
+const { clearReactions } = require('../functions/reactionActions.js');
 
-import { applyVars } from '../functions/text.js';
-const {startStickyEditor, startStickyTypeChange, cancelStickySession,} = { ...(__req4.default ?? {}), ...__req4 };
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Paginator = require('../functions/pagination.js').default;
+const {dashboardHelpField} = require('../functions/dashboardHelp.js');
+const {trackGuildUpdates} = require('../api/trackSettings.js');
+const {MAX_STICKIES, MIN_STICKY_DELAY, MAX_STICKY_DELAY, STICKY_MENTION_POLICIES, normalizeMentionPolicy, renderStickyPayload, refreshSticky, deleteStickyMessage, clearStickyTimer} = require('../functions/stickyMessages.js').default;
+
+const { applyVars } = require('../functions/text.js');
+const {startStickyEditor, startStickyTypeChange, cancelStickySession} = require('../functions/stickyCollector.js');
 
 function typeLabel(client, db, type) {
   if (type === "embed") return "Embed";

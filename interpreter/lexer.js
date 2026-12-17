@@ -1,4 +1,6 @@
-import { LexerError } from './errors.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { LexerError } = require('./errors.js');
 
 const KEYWORDS = new Set([
   'fn', 'if', 'else', 'elif', 'while', 'for', 'in', 'of', 'return',

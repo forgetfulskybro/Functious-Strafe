@@ -1,13 +1,15 @@
-import mongoose from 'mongoose';
-import color from '../functions/colorCodes.js';
-import guildModel from '../models/guilds.js';
-import userModel from '../models/users.js';
-import pollModel from '../models/polls.js';
-import giveawayModel from '../models/giveaways.js';
-import eventModel from '../models/events.js';
-import eventRsvpModel from '../models/eventRsvps.js';
-import formModel from '../models/forms.js';
-import formSubmissionModel from '../models/formSubmissions.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const mongoose = require('mongoose');
+const color = require('../functions/colorCodes.js').default;
+const guildModel = require('../models/guilds.js').default;
+const userModel = require('../models/users.js').default;
+const pollModel = require('../models/polls.js').default;
+const giveawayModel = require('../models/giveaways.js').default;
+const eventModel = require('../models/events.js').default;
+const eventRsvpModel = require('../models/eventRsvps.js').default;
+const formModel = require('../models/forms.js').default;
+const formSubmissionModel = require('../models/formSubmissions.js').default;
 
 mongoose.set('strictQuery', true);
 const { connect } = mongoose;

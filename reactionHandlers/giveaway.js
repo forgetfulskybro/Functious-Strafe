@@ -1,17 +1,12 @@
-import { clearReactions } from '../functions/reactionActions.js';
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../functions/checkGiveaways.js';
+const { clearReactions } = require('../functions/reactionActions.js');
+const getRoom = require('../functions/getRoom.js').default;
 
-import { applyVars } from '../functions/text.js';
-const {handleDelete} = { ...(__req1.default ?? {}), ...__req1 };
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+
+const { applyVars } = require('../functions/text.js');
+const {handleDelete} = require('../functions/checkGiveaways.js').default;
 
 function getEntryWeight(client, userId, guildId, bonusEntries) {
   let weight = 1;

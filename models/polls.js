@@ -1,4 +1,6 @@
-import { Schema, model } from 'mongoose';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Schema, model } = require('mongoose');
 
 const polls = new Schema({
   owner: { type: String },

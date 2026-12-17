@@ -1,14 +1,9 @@
-import UserModel from '../models/users.js';
-import color from './colorCodes.js';
-import { trackResource } from '../api/trackSettings.js';
-import {
-  SIMILARITY_THRESHOLD,
-  createProfile,
-  sharesSignal,
-  scoreProfiles,
-  buildFingerprint,
-  attachNames,
-} from './messageSimilarity.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const UserModel = require('../models/users.js').default;
+const color = require('./colorCodes.js').default;
+const { trackResource } = require('../api/trackSettings.js');
+const { SIMILARITY_THRESHOLD, createProfile, sharesSignal, scoreProfiles, buildFingerprint, attachNames } = require('./messageSimilarity.js');
 
 const WATCH_EMOJI = '⏰';
 const MAX_CANDIDATES = 200;

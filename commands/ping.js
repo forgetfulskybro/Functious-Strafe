@@ -1,5 +1,7 @@
-import { baseEmbed } from '../functions/embeds.js';
-import pings from '../functions/pings.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { baseEmbed } = require('../functions/embeds.js');
+const pings = require('../functions/pings.js').default;
 
 export default {
   config: {

@@ -1,18 +1,11 @@
-import getRoom from '../functions/getRoom.js';
-import { removeReaction } from '../functions/reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req1 from '../models/events.js';
-const Events = __req1.default ?? __req1;
-import * as __req2 from '../models/eventRsvps.js';
-const EventRsvps = __req2.default ?? __req2;
-import * as __req0 from '../functions/eventHelpers.js';
-const {getReactionKey, resolveRsvpResponse, getMemberHasAnyRole, getEventCounts, buildEventEmbed, getRsvpOptions, addAttendeeRole, removeAttendeeRole,} = { ...(__req0.default ?? {}), ...__req0 };
+const getRoom = require('../functions/getRoom.js').default;
+const { removeReaction } = require('../functions/reactionActions.js');
+
+const Events = require('../models/events.js').default;
+const EventRsvps = require('../models/eventRsvps.js').default;
+const {getReactionKey, resolveRsvpResponse, getMemberHasAnyRole, getEventCounts, buildEventEmbed, getRsvpOptions, addAttendeeRole, removeAttendeeRole} = require('../functions/eventHelpers.js').default;
 
 async function promoteWaitlist(event, client) {
   if (!event.capacity) return false;

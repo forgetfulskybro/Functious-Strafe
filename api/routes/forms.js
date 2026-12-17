@@ -1,11 +1,13 @@
-import { Router } from 'express';
-import { randomUUID } from 'node:crypto';
-import Forms from '../../models/forms.js';
-import FormSubmissions from '../../models/formSubmissions.js';
-import getRoom from '../../functions/getRoom.js';
-import { makeRequireApiKey } from '../middleware.js';
-import { trackResource, actorFromReq } from '../trackSettings.js';
-import formHelpers from '../../functions/formHelpers.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { randomUUID } = require('node:crypto');
+const Forms = require('../../models/forms.js').default;
+const FormSubmissions = require('../../models/formSubmissions.js').default;
+const getRoom = require('../../functions/getRoom.js').default;
+const { makeRequireApiKey } = require('../middleware.js');
+const { trackResource, actorFromReq } = require('../trackSettings.js');
+const formHelpers = require('../../functions/formHelpers.js').default;
 
 const {
   CHOICE_EMOJIS,

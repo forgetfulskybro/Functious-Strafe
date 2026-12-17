@@ -1,5 +1,6 @@
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-import { applyVars } from './text.js';
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Functions.fetchTime.days": "day",
   "Functions.fetchTime.hours": "hour",

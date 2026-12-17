@@ -1,26 +1,16 @@
-import { clearReactions } from '../functions/reactionActions.js';
-import getRoom from '../functions/getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req5 from '../models/forms.js';
-const Forms = __req5.default ?? __req5;
-import * as __req6 from '../models/formSubmissions.js';
-const FormSubmissions = __req6.default ?? __req6;
-import Paginator from '../functions/pagination.js';
-import * as __req8 from '../functions/dhms.js';
-const dhms = __req8.default ?? __req8;
-import * as __req1 from '../api/trackSettings.js';
-const {trackResource} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../functions/dashboardHelp.js';
-const {dashboardHelpText} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from '../functions/formMenu.js';
-const {startFormMenu, startFormPicker} = { ...(__req3.default ?? {}), ...__req3 };
+const { clearReactions } = require('../functions/reactionActions.js');
+const getRoom = require('../functions/getRoom.js').default;
+
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const Forms = require('../models/forms.js').default;
+const FormSubmissions = require('../models/formSubmissions.js').default;
+const Paginator = require('../functions/pagination.js').default;
+const dhms = require('../functions/dhms.js').default;
+const {trackResource} = require('../api/trackSettings.js');
+const {dashboardHelpText} = require('../functions/dashboardHelp.js');
+const {startFormMenu, startFormPicker} = require('../functions/formMenu.js').default;
 
 const MAX_FORMS = 25;
 const MAX_QUESTIONS = 50;
@@ -29,8 +19,7 @@ const MAX_EMBED_CHARS = 6000;
 const PAGE_FOOTER_RESERVE = 32;
 const EMBED_FIELD_NAME_LIMIT = 256;
 const EMBED_FIELD_VALUE_LIMIT = 1024;
-import * as __req4 from '../functions/formHelpers.js';
-const {CHOICE_EMOJIS, formT, getReviewChannelState, isAdmin, isReviewer, getGuildDb, resolveForm, getMember, sendDM, buildPanelEmbed, buildReviewEmbed, reviewPageCount, addReviewReactions, finalizeReview, webFormUrl,} = { ...(__req4.default ?? {}), ...__req4 };
+const {CHOICE_EMOJIS, formT, getReviewChannelState, isAdmin, isReviewer, resolveForm, sendDM, buildPanelEmbed, buildReviewEmbed, reviewPageCount, addReviewReactions, finalizeReview, webFormUrl} = require('../functions/formHelpers.js').default;
 
 function formError(client, message, db, key, vars) {
   return message.reply({

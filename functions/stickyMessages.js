@@ -1,17 +1,9 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../interpreter/index.js';
-const {runTagSafe} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from './tagExecution.js';
-const {toFluxerEmbed} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from './scheduleTemplateEngine.js';
-const {processTemplate} = { ...(__req3.default ?? {}), ...__req3 };
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const {runTagSafe} = require('../interpreter/index.js');
+const {toFluxerEmbed} = require('./tagExecution.js');
+const {processTemplate} = require('./scheduleTemplateEngine.js').default;
 
 const STICKY_DELAY = 2500;
 const MIN_STICKY_DELAY = 1000;

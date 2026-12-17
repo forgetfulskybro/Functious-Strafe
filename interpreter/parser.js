@@ -1,5 +1,7 @@
-import { ParserError } from './errors.js';
-import { tokenize } from './lexer.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { ParserError } = require('./errors.js');
+const { tokenize } = require('./lexer.js');
 
 class Parser {
   constructor(tokens) {

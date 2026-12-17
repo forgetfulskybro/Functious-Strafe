@@ -1,12 +1,10 @@
 const SNOWFLAKE_REGEX = /^\d{17,20}$/;
-// https://app.strafe.chat/spaces/<space>/rooms/<room>/<message>
 const SPACE_LINK_REGEX = /\/spaces\/(\d{17,20})\/rooms\/(\d{17,20})\/(\d{17,20})/;
 const LINK_REGEX = /(\d{17,20})\/(\d{17,20})\/(\d{17,20})/;
 
 export function parseMessageLink(input) {
   const text = String(input || '');
 
-  // Check the full Strafe link first: the ids are not one after another.
   const space = SPACE_LINK_REGEX.exec(text);
   if (space) return { spaceId: space[1], roomId: space[2], messageId: space[3] };
 

@@ -1,6 +1,8 @@
-import { Router } from 'express';
-import { makeRequireApiKey } from '../middleware.js';
-import channelProfiles from '../../functions/channelProfiles.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { makeRequireApiKey } = require('../middleware.js');
+const channelProfiles = require('../../functions/channelProfiles.js').default;
 
 const { getChannelProfiles } = channelProfiles;
 const MAX_BATCH_IDS = 100;

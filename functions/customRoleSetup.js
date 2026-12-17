@@ -1,20 +1,13 @@
-import getRoom from './getRoom.js';
-import { removeReactionEmoji } from './reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import * as __req1 from './messageSource.js';
-const {parseMessageLink, fetchMessage, SNOWFLAKE_REGEX} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from './syncReactions.js';
-const {reactionKey} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from '../api/trackSettings.js';
+const getRoom = require('./getRoom.js').default;
+const { removeReactionEmoji } = require('./reactionActions.js');
 
-import { applyVars } from './text.js';
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const {parseMessageLink, fetchMessage, SNOWFLAKE_REGEX} = require('./messageSource.js');
+const {reactionKey} = require('./syncReactions.js');
+
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.roles.already": "You already have an active message collector going on! Finish that first before starting a new one. If you would like to turn that collector off, run `{prefix}roles stop`",
   "Commands.roles.create": "Creating",
@@ -106,7 +99,7 @@ const MESSAGES = {
 function __text(key, vars = {}) {
   return applyVars(MESSAGES[key] ?? key, vars);
 }
-const {trackResource} = { ...(__req3.default ?? {}), ...__req3 };
+const {trackResource} = require('../api/trackSettings.js');
 
 const SETUP_TIMEOUT = 600000;
 const MAX_ROLES = 30;

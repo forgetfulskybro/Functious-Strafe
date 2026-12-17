@@ -1,20 +1,13 @@
-import getRoom from './getRoom.js';
-import { clearReactions } from './reactionActions.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from '../interpreter/index.js';
-const {runTagSafe} = { ...(__req1.default ?? {}), ...__req1 };
-import * as __req2 from '../api/trackSettings.js';
-const {trackGuildUpdates} = { ...(__req2.default ?? {}), ...__req2 };
-import * as __req3 from './stickyMessages.js';
+const getRoom = require('./getRoom.js').default;
+const { clearReactions } = require('./reactionActions.js');
 
-import { applyVars } from './text.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const {runTagSafe} = require('../interpreter/index.js');
+const {trackGuildUpdates} = require('../api/trackSettings.js');
+
+const { applyVars } = require('./text.js');
 const MESSAGES = {
   "Commands.sticky.activeEditor": "You already have a sticky editor open. Finish it or use `{prefix}sticky stop`.",
   "Commands.sticky.alreadyChannel": "There is already a sticky in {channel}. Use `{prefix}sticky edit {number}` to change it.",
@@ -116,7 +109,7 @@ const MESSAGES = {
 function __text(key, vars = {}) {
   return applyVars(MESSAGES[key] ?? key, vars);
 }
-const {MAX_STICKIES, STICKY_DELAY, isValidHttpUrl, hasEmbedContent, buildStickyContext, renderStickyPayload, refreshSticky,} = { ...(__req3.default ?? {}), ...__req3 };
+const {MAX_STICKIES, STICKY_DELAY, isValidHttpUrl, hasEmbedContent, buildStickyContext, renderStickyPayload, refreshSticky} = require('./stickyMessages.js').default;
 const SESSION_TIMEOUT = 10 * 60 * 1000;
 const MAX_CONTENT = 2000;
 const MAX_SCRIPT = 12000;

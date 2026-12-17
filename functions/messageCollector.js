@@ -1,5 +1,7 @@
-import getRoles from './getRoles.js';
-import { panelEmbed, replyEmbed, replySetupError, successEmbed } from './embeds.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const getRoles = require('./getRoles.js').default;
+const { panelEmbed, replyEmbed, replySetupError, successEmbed } = require('./embeds.js');
 
 const ROLE_TOKEN = /\{role:\s*(.*?)\s*\}/gi;
 

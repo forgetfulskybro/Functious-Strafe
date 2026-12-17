@@ -1,11 +1,13 @@
-import { Router } from 'express';
-import { handleNew, handleDelete } from '../../functions/checkPolls.js';
-import { makeRequireApiKey } from '../middleware.js';
-import PollInstance from '../../functions/poll.js';
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import dhms from '../../functions/dhms.js';
-import Polls from '../../models/polls.js';
-import { trackResource, actorFromReq } from '../trackSettings.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { handleNew, handleDelete } = require('../../functions/checkPolls.js');
+const { makeRequireApiKey } = require('../middleware.js');
+const PollInstance = require('../../functions/poll.js').default;
+const { EmbedBuilder } = require('@strafechat/strafe.js');
+const dhms = require('../../functions/dhms.js').default;
+const Polls = require('../../models/polls.js').default;
+const { trackResource, actorFromReq } = require('../trackSettings.js');
 
 function pollsRouter(client, apiKey) {
   const router = Router({ mergeParams: true });

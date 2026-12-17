@@ -1,4 +1,6 @@
-import { Routes, resolveFile } from '@strafechat/strafe.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Routes, resolveFile } = require('@strafechat/strafe.js');
 
 
 

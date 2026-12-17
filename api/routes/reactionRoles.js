@@ -1,8 +1,11 @@
-import { Router } from 'express';
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import { makeRequireApiKey } from '../middleware.js';
-import { trackResource, actorFromReq } from '../trackSettings.js';
-import syncReactions, { reactionKey } from '../../functions/syncReactions.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const { makeRequireApiKey } = require('../middleware.js');
+const { trackResource, actorFromReq } = require('../trackSettings.js');
+const syncReactions = require('../../functions/syncReactions.js').default;
+const { reactionKey } = require('../../functions/syncReactions.js');
 
 function reactionRolesRouter(client, apiKey) {
   const router = Router({ mergeParams: true });

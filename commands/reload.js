@@ -1,13 +1,7 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req1 from '../functions/reload.js';
-const Reload = __req1.default ?? __req1;
-import { EmbedBuilder } from '@strafechat/strafe.js';
+const Reload = require('../functions/reload.js').default;
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
 export default {
   config: {

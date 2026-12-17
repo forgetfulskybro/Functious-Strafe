@@ -1,8 +1,10 @@
-import { Router } from 'express';
-import { RoomType } from '@strafechat/strafe.js';
-import { makeRequireApiKey } from '../middleware.js';
-import { trackResource, actorFromReq } from '../trackSettings.js';
-import { sendManagePanel } from '../../functions/managePanel.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const { RoomType } = require('@strafechat/strafe.js');
+const { makeRequireApiKey } = require('../middleware.js');
+const { trackResource, actorFromReq } = require('../trackSettings.js');
+const { sendManagePanel } = require('../../functions/managePanel.js');
 
 function tempChannelsRouter(client, apiKey) {
   const router = Router({ mergeParams: true });
@@ -66,6 +68,8 @@ function tempChannelsRouter(client, apiKey) {
           name: 'Manage Temp Channels',
           parent: category.id,
         });
+
+        await liveGuild.rooms.setPosition(manageChannel, 0).catch(() => {});
 
         try {
           const everyone = liveGuild.roles.cache.find((r) => r.name === '@everyone');

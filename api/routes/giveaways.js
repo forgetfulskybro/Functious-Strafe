@@ -1,10 +1,12 @@
-import { Router } from 'express';
-import checkGiveaways from '../../functions/checkGiveaways.js';
-import { EmbedBuilder, PermissionFlagsBits } from '@strafechat/strafe.js';
-import { makeRequireApiKey } from '../middleware.js';
-import Giveaways from '../../models/giveaways.js';
-import dhms from '../../functions/dhms.js';
-import { trackResource, actorFromReq } from '../trackSettings.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { Router } = require('express');
+const checkGiveaways = require('../../functions/checkGiveaways.js').default;
+const { EmbedBuilder, PermissionFlagsBits } = require('@strafechat/strafe.js');
+const { makeRequireApiKey } = require('../middleware.js');
+const Giveaways = require('../../models/giveaways.js').default;
+const dhms = require('../../functions/dhms.js').default;
+const { trackResource, actorFromReq } = require('../trackSettings.js');
 
 const { handleNew, handleDelete } = checkGiveaways;
 

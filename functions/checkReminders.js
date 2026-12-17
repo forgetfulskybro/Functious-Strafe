@@ -1,5 +1,7 @@
-import { setTimeout as delay } from 'node:timers/promises';
-import { beginSelfSend, endSelfSend } from './checkReactionReminders.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { setTimeout: delay } = require('node:timers/promises');
+const { beginSelfSend, endSelfSend } = require('./checkReactionReminders.js');
 
 const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
 const TWELVE_HOURS_SECONDS = 12 * 60 * 60;

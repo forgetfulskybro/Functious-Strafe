@@ -1,17 +1,9 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
 const mongoose = require("mongoose");
-import * as __req2 from '../models/guilds.js';
-const GuildDB = __req2.default ?? __req2;
-import * as __req0 from './spaceBirthday.js';
-const {normalizeSpaceBirthday, nextSpaceBirthdayTimestamp, isSpaceBirthdayToday, getTimeZoneParts, buildSpaceBirthdayPayload,} = { ...(__req0.default ?? {}), ...__req0 };
-import * as __req1 from '../api/trackSettings.js';
-const {trackResource} = { ...(__req1.default ?? {}), ...__req1 };
+const GuildDB = require('../models/guilds.js').default;
+const {normalizeSpaceBirthday, nextSpaceBirthdayTimestamp, isSpaceBirthdayToday, getTimeZoneParts, buildSpaceBirthdayPayload} = require('./spaceBirthday.js').default;
+const {trackResource} = require('../api/trackSettings.js');
 
 const MAX_SINGLE_TIMEOUT_MS = 2 ** 31 - 1;
 const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;

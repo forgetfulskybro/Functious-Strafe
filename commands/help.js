@@ -1,5 +1,7 @@
-import { baseEmbed, replyEmbed } from '../functions/embeds.js';
-import { prefixFor } from '../functions/prefix.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { baseEmbed, replyEmbed } = require('../functions/embeds.js');
+const { prefixFor } = require('../functions/prefix.js');
 
 export default {
   config: {

@@ -1,6 +1,8 @@
-import { readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import color from '../functions/colorCodes.js';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
+
+const { readdirSync } = require('node:fs');
+const { fileURLToPath } = require('node:url');
+const color = require('../functions/colorCodes.js').default;
 
 export default async (client) => {
   const dir = fileURLToPath(new URL('../events', import.meta.url));
@@ -8,7 +10,7 @@ export default async (client) => {
 
   for (const file of events) {
     const name = file.split('.')[0];
-    const evt = (await import(`../events/${file}`)).default;
+    const evt = require(`../events/${file}`).default;
     client.event.set(name, evt.bind(null, client));
     client.on(name, evt.bind(null, client));
   }

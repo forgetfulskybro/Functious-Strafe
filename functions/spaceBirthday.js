@@ -1,15 +1,9 @@
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import { EmbedBuilder } from '@strafechat/strafe.js';
-import * as __req1 from './birthdayHelpers.js';
+const { EmbedBuilder } = require('@strafechat/strafe.js');
 
-import { applyVars } from './text.js';
-const {getMonthName, ordinal} = { ...(__req1.default ?? {}), ...__req1 };
+const { applyVars } = require('./text.js');
+const {getMonthName, ordinal} = require('./birthdayHelpers.js').default;
 
 const DEFAULT_TIMEZONE = "UTC";
 const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

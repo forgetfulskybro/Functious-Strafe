@@ -1,13 +1,8 @@
-import getRoom from './getRoom.js';
-import { createRequire } from 'node:module';
-import { fileURLToPath as __fileURLToPath } from 'node:url';
-import __nodePath from 'node:path';
+const require = process.getBuiltinModule('node:module').createRequire(import.meta.url);
 
-const require = createRequire(import.meta.url);
-const __filename = __fileURLToPath(import.meta.url);
-const __dirname = __nodePath.dirname(__filename);
-import * as __req0 from '../models/guilds.js';
-const db = __req0.default ?? __req0;
+const getRoom = require('./getRoom.js').default;
+
+const db = require('../models/guilds.js').default;
 
 async function checkManage(client) {
   let guilds;
